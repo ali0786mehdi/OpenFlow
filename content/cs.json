@@ -163,5 +163,50 @@
     ],
     "answer": 0,
     "explanation": "If-None-Match carries the ETag from the cached entry, so the server can tell the browser already holds this version. When nothing changed it answers 304 Not Modified with no message body, which saves re-sending the page, and the browser renders the cached representation. A 200 with the full body only happens once the resource changes. Sending 304 with a body contradicts the status, and 412 applies to a failed precondition such as If-Match, not to revalidation."
+  },
+  {
+    "id": "dirty-read",
+    "track": "CS fundamentals",
+    "topic": "DBMS",
+    "title": "Dirty read in transaction schedule",
+    "prompt": "T1 writes balance=200 to row R without committing. T2 runs an ordinary non-locking InnoDB SELECT on row R before T1 commits, with the session at MySQL READ UNCOMMITTED. What does T2 see?",
+    "options": [
+      "The uncommitted value 200 (dirty read of uncommitted data)",
+      "The last committed balance prior to T1's change",
+      "NULL (the row is locked)",
+      "An error indicating unsupported operation"
+    ],
+    "answer": 0,
+    "explanation": "Step by step: T1 writes balance=200 to row R but does not commit. T2 then runs an ordinary non-locking InnoDB SELECT on row R before T1 commits. MySQL READ UNCOMMITTED permits dirty reads, so T2's SELECT may see the uncommitted value 200 (dirty read). That connects to answer 0. If T1 then rolls back, the 200 never existed in any committed state, so T2 observed data that was never durably written."
+  },
+  {
+    "id": "non-repeatable-read",
+    "track": "CS fundamentals",
+    "topic": "DBMS",
+    "title": "Non-repeatable read in transaction schedule",
+    "prompt": "T1 reads row R (balance=100). T2 commits a change to row R setting balance=200. T1 reads row R again as a separate statement within the same PostgreSQL READ COMMITTED transaction. What does T1 observe?",
+    "options": [
+      "Still 100 (T1's snapshot is fixed)",
+      "200 (T1 sees the committed change)",
+      "An error (concurrent modification not allowed)",
+      "The row is temporarily locked"
+    ],
+    "answer": 1,
+    "explanation": "Step by step: T1 reads row R and sees balance=100. Under PostgreSQL READ COMMITTED, each statement takes a fresh snapshot, so T1's first read returns 100. T2 then commits a change setting balance=200. When T1 reads row R again as a separate statement within the same transaction, READ COMMITTED evaluates against the latest committed snapshot and returns 200. That connects to answer 1."
+  },
+  {
+    "id": "lost-update",
+    "track": "CS fundamentals",
+    "topic": "DBMS",
+    "title": "Lost update in transaction schedule",
+    "prompt": "T1 and T2 both read row R (balance=100) under PostgreSQL READ COMMITTED. T1 adds 10 and commits. T2 calculates 120 from its earlier read of 100 and later writes that stale absolute value after T1 commits, then T2 commits. What is the final balance?",
+    "options": [
+      "110 (only T1's change is kept)",
+      "120 (only T2's change survives, T1's is lost)",
+      "100 (both changes are lost, the lost update problem)",
+      "130 (both changes are applied correctly)"
+    ],
+    "answer": 1,
+    "explanation": "Step by step: T1 reads balance=100. T2 reads balance=100 (current when read before T1 commits). T1 adds 10 and commits, making the committed balance 110. T2's earlier read of 100 becomes stale once T1 commits 110. T2 still holds its stale read of 100, calculates 100+20=120, and writes the absolute value 120 after T1 commits, then T2 commits. That write overwrites T1's committed 110 with a value derived from stale data, so T1's +10 is lost. An atomic increment such as UPDATE ... SET balance = balance + 20 would instead apply to the current committed value and leave 130. That connects to answer 1, leaving a final balance of 120."
   }
 ]
