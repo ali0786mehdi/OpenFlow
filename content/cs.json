@@ -177,7 +177,7 @@
       "An error indicating unsupported operation"
     ],
     "answer": 0,
-    "explanation": "A dirty read occurs when a transaction reads data written by another transaction that has not yet committed. If T1 rolls back, T2 has observed a value that never existed in a committed state."
+    "explanation": "Step by step: T1 writes balance=200 to row R but does not commit. Under MySQL READ UNCOMMITTED, T2 reads row R before T1 commits and sees the uncommitted value 200 (dirty read). That connects to answer 0. If T1 then rolls back, the 200 never existed in any committed state, so T2 observed data that was never durably written."
   },
   {
     "id": "non-repeatable-read",
@@ -192,14 +192,14 @@
       "The row is temporarily locked"
     ],
     "answer": 1,
-    "explanation": "A non-repeatable read happens when a transaction re-reads a row and finds it has been modified and committed by another transaction between the two reads."
+    "explanation": "Step by step: T1 reads row R and sees balance=100. Under PostgreSQL READ COMMITTED, each statement takes a fresh snapshot, so T1's first read returns 100. T2 then commits a change setting balance=200. When T1 reads row R again as a separate statement within the same transaction, READ COMMITTED evaluates against the latest committed snapshot and returns 200. That connects to answer 1."
   },
   {
     "id": "lost-update",
     "track": "CS fundamentals",
     "topic": "DBMS",
     "title": "Lost update in transaction schedule",
-    "prompt": "T1 and T2 both read row R (balance=100). T1 adds 10 and commits. T2 calculates 120 from its earlier read of 100 and writes that stale value after T1 commits. What is the final balance?",
+    "prompt": "T1 and T2 both read row R (balance=100) under PostgreSQL READ COMMITTED. T1 adds 10 and commits. T2 calculates 120 from its earlier read of 100, writes that stale value after T1 commits, and T2 commits. What is the final balance?",
     "options": [
       "110 (only T1's change is kept)",
       "120 (only T2's change survives, T1's is lost)",
@@ -207,6 +207,6 @@
       "130 (both changes are applied correctly)"
     ],
     "answer": 1,
-    "explanation": "A lost update occurs when two transactions read the same row, both modify it, and the second commit overwrites the first. T2's write based on the stale read of 100 causes T1's +10 to be lost, leaving a final value of 120."
+    "explanation": "Step by step: T1 reads balance=100. T2 reads balance=100 (stale). T1 adds 10 and commits, making the committed balance 110. T2 still holds its stale read of 100, calculates 100+20=120, writes 120 after T1 commits, and T2 commits, overwriting T1's change. PostgreSQL READ COMMITTED permits this write-write conflict because it does not lock rows for reads, so T1's +10 is lost. That connects to answer 1, leaving a final balance of 120."
   }
 ]
