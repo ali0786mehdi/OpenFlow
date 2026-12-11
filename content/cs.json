@@ -169,7 +169,7 @@
     "track": "CS fundamentals",
     "topic": "DBMS",
     "title": "Dirty read in transaction schedule",
-    "prompt": "T1 writes balance=200 to row R without committing. T2 reads row R before T1 commits. What does T2 see?",
+    "prompt": "T1 writes balance=200 to row R without committing. T2 reads row R before T1 commits under MySQL READ UNCOMMITTED. What does T2 see?",
     "options": [
       "The uncommitted value 200 (dirty read of uncommitted data)",
       "The last committed balance prior to T1's change",
@@ -184,7 +184,7 @@
     "track": "CS fundamentals",
     "topic": "DBMS",
     "title": "Non-repeatable read in transaction schedule",
-    "prompt": "T1 reads row R (balance=100). T2 commits a change to row R setting balance=200. T1 reads row R again. What does T1 observe?",
+    "prompt": "T1 reads row R (balance=100). T2 commits a change to row R setting balance=200. T1 reads row R again as a separate statement within the same PostgreSQL READ COMMITTED transaction. What does T1 observe?",
     "options": [
       "Still 100 (T1's snapshot is fixed)",
       "200 (T1 sees the committed change)",
@@ -199,7 +199,7 @@
     "track": "CS fundamentals",
     "topic": "DBMS",
     "title": "Lost update in transaction schedule",
-    "prompt": "T1 and T2 both read row R (balance=100). T1 adds 10 and commits. T2 adds 20 and commits last. What is the final balance?",
+    "prompt": "T1 and T2 both read row R (balance=100). T1 adds 10 and commits. T2 calculates 120 from its earlier read of 100 and writes that stale value after T1 commits. What is the final balance?",
     "options": [
       "110 (only T1's change is kept)",
       "120 (only T2's change survives, T1's is lost)",
