@@ -163,5 +163,20 @@
     ],
     "answer": 0,
     "explanation": "If-None-Match carries the ETag from the cached entry, so the server can tell the browser already holds this version. When nothing changed it answers 304 Not Modified with no message body, which saves re-sending the page, and the browser renders the cached representation. A 200 with the full body only happens once the resource changes. Sending 304 with a body contradicts the status, and 412 applies to a failed precondition such as If-Match, not to revalidation."
+  },
+  {
+    "id": "db-index-tradeoff",
+    "track": "CS fundamentals",
+    "topic": "DBMS",
+    "title": "Speed a selective lookup with an index",
+    "prompt": "Assume a typical relational database using a B-tree index (such as PostgreSQL or MySQL). A users table holds 10 million rows, and a login lookup by email, WHERE email = 'sam@example.com', currently scans the whole table. You add an index on email. Why can this make the lookup much faster, and what trade-off does it introduce?",
+    "options": [
+      "The index keeps email values sorted with row pointers, so the engine can do a B-tree lookup instead of scanning every row; because the table data is unchanged, writes cost the same and only a little extra storage is needed.",
+      "The index keeps email values sorted with row pointers, so the engine can locate matching rows with far fewer comparisons than a full scan; the trade-off is extra storage and extra work on INSERT, DELETE, or UPDATE of the indexed column.",
+      "The index copies rows into a separate sorted structure, so point lookups and full-table reports both run faster; the trade-off is extra storage, but inserts are faster because new rows are already kept sorted.",
+      "The index sorts the table rows on disk by email, so the database can binary-search the table directly; reads are faster, but inserts may require moving rows and the planner will always use the index for email filters."
+    ],
+    "answer": 1,
+    "explanation": "Without an index, finding a matching email among 10 million rows may require scanning rows until a match is found. A B-tree index stores sorted email values with pointers to their rows, so for a selective filter the engine can traverse the tree and fetch matching rows in far fewer steps. For a non-unique index, it still must follow pointers for all matching entries, not stop at the first. The trade-off is extra storage and index maintenance on INSERT, DELETE, or UPDATE of email. An index does not always win: for a query returning a large share of the table, or on a small table, the query planner may choose a table scan instead."
   }
 ]
