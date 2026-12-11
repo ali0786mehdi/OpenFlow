@@ -207,6 +207,6 @@
       "130 (both changes are applied correctly)"
     ],
     "answer": 1,
-    "explanation": "Step by step: T1 reads balance=100. T2 reads balance=100 (stale). T1 adds 10 and commits, making the committed balance 110. T2 still holds its stale read of 100, calculates 100+20=120, writes 120 after T1 commits, and T2 commits, overwriting T1's change. PostgreSQL READ COMMITTED permits this write-write conflict because it does not lock rows for reads, so T1's +10 is lost. That connects to answer 1, leaving a final balance of 120."
+    "explanation": "Step by step: T1 reads balance=100. T2 reads balance=100 (current when read before T1 commits). T1 adds 10 and commits, making the committed balance 110. T2's earlier read of 100 now becomes stale after T1 commits 110. T2 still holds its stale read of 100, calculates 100+20=120, writes 120 after T1 commits, and T2 commits, overwriting T1's change. PostgreSQL READ COMMITTED permits this write-write conflict because it does not lock rows for reads, so T1's +10 is lost. That connects to answer 1, leaving a final balance of 120."
   }
 ]
