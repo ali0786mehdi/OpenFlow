@@ -1,6 +1,8 @@
 # OpenFlow
 
-OpenFlow helps students prepare for campus placement tests and technical interviews. Practice data structures and algorithms (DSA), aptitude, and CS fundamentals with **46 exercises** and an **eight-minute mock**. You can get started without an account or API key.
+**Learn by track. Practise by topic. Contribute to open source.**
+
+OpenFlow helps students prepare for campus placement tests and technical interviews. Practice data structures and algorithms (DSA), aptitude, and CS fundamentals with **48 exercises** and an **eight-minute mock**. You can get started without an account or API key.
 
 [Live practice library](https://open-flow-sable.vercel.app/dashboard) · [Run locally](#run-locally) · [Find a good first issue](https://github.com/ali0786mehdi/OpenFlow/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contribution guide](CONTRIBUTING.md)
 
@@ -12,13 +14,45 @@ OpenFlow helps students prepare for campus placement tests and technical intervi
 
 Starring is entirely optional and is not a requirement for issue assignment or contribution review.
 
-## Practice library
+## Structured learning tracks
+
+The homepage now features three dedicated subject cards. Each subject page groups actual exercises by topic and computes counts dynamically from the catalog. The learning journey is **Home → Track → Topic group → Exercise → Review**.
 
 | Track | Exercises | What you do |
 | --- | ---: | --- |
-| [DSA](content/dsa.json) | 16 | Implement a solution in your editor, check the examples, then compare your approach and complexity with the Python reference. Topics include linked lists, binary search, graphs, heaps, dynamic programming, and greedy algorithms. |
-| [Aptitude](content/aptitude.json) | 18 | Solve quantitative, logical, and verbal questions. Check the worked answers for topics such as recruiting-funnel data interpretation, work rates, probability, and ordering. |
+| [DSA](content/dsa.json) | 17 | Implement a solution in your editor, check the examples, then compare your approach and complexity with the Python reference. Topics include linked lists, binary search, graphs, heaps, dynamic programming, and greedy algorithms. |
+| [Aptitude](content/aptitude.json) | 19 | Solve quantitative, logical, and verbal questions. Check the worked answers for topics such as recruiting-funnel data interpretation, work rates, probability, and ordering. |
 | [CS fundamentals](content/cs.json) | 12 | Answer interview questions on SQL, databases, operating systems, networks, OOP, and Git. Each answer includes an explanation. |
+
+Counts above reflect the current question banks; the website calculates exercise and topic counts automatically. Explore the dedicated subject pages using the website navigation below.
+
+## Platform features
+
+| Feature | Description |
+| --- | --- |
+| Learning hub | Three subject cards, dedicated track pages and topic-wise exercise lists. |
+| DSA practice | Hints, examples, Python reference solutions and complexity analysis; self-reported completion. |
+| Aptitude and CS quizzes | Multiple-choice questions with worked explanations. |
+| Practice dashboard | Search, track filters, missed-question review and optional account progress. |
+| Timed mock | Six questions in eight minutes with answer review. |
+| Study tools | Daily challenge, recommended next exercises, completion summary, bookmarks and JSON progress export. |
+| Learner accounts | Optional email sign-in and configured GitHub OAuth; private synced practice answers. |
+
+## Website navigation
+
+| Page | Route |
+| --- | --- |
+| Home | [`/`](https://open-flow-sable.vercel.app/) |
+| Learning hub | [`/tracks`](https://open-flow-sable.vercel.app/tracks) |
+| DSA | [`/tracks/dsa`](https://open-flow-sable.vercel.app/tracks/dsa) |
+| Aptitude | [`/tracks/aptitude`](https://open-flow-sable.vercel.app/tracks/aptitude) |
+| CS Fundamentals | [`/tracks/cs-fundamentals`](https://open-flow-sable.vercel.app/tracks/cs-fundamentals) |
+| Practice | [`/dashboard`](https://open-flow-sable.vercel.app/dashboard) |
+| Mock | [`/mock`](https://open-flow-sable.vercel.app/mock) |
+| Study tools | [`/study`](https://open-flow-sable.vercel.app/study) |
+| Account | [`/account`](https://open-flow-sable.vercel.app/account) (when configured) |
+
+## Practice library and progress
 
 For greedy interview practice, start with [room scheduling](https://open-flow-sable.vercel.app/practice/interview-room-bookings), then try [minimum-cost batch merging](https://open-flow-sable.vercel.app/practice/minimum-batch-merge-cost).
 
@@ -27,6 +61,35 @@ In `/dashboard`, combine search terms across title, topic, track, and DSA diffic
 Guest tabs on the same origin share progress. Each exercise is saved separately so edits to different exercises survive concurrent writes. If two tabs edit the same exercise, the last saved value wins. Older saved progress is read as a fallback until that exercise is updated or cleared. Guest progress stays separate across browsers, profiles, and origins, and clearing site data removes it.
 
 For a timed attempt, open `/mock`. Each mock draws three aptitude questions and three CS questions. Refreshing the same tab preserves your answers and deadline. When you finish or time expires, review your score and the explanation for each answer.
+
+Study-tool bookmarks are stored locally in the browser profile and are not synced to accounts. Completion includes self-reported coding exercises; it does not predict placement success.
+
+## Technology and repository architecture
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 15, React 19, TypeScript |
+| Design | Responsive CSS, dark-theme tokens and inline SVG icons |
+| Curriculum | JSON question banks and catalog-driven topic grouping |
+| Optional accounts and progress | Supabase Auth, PostgreSQL and row-level security |
+| Testing | Python unittest, Node.js, TypeScript, Playwright, GitHub Actions |
+| Hosting | Vercel |
+
+```text
+app/
+  tracks/              Learning hub and subject routes
+  dashboard/           Practice library
+  practice/            Individual exercises
+  mock/                Timed assessments
+  study/               Study tools
+  account/             Optional sign-in
+components/tracks/     Shared learning cards and icons
+content/               DSA, aptitude and CS JSON banks
+lib/                   Catalog, topic grouping, auth and progress
+supabase/              Database migrations and ownership checks
+tests/                 Content, progress and browser tests
+.github/               Repository workflows
+```
 
 ## Run locally
 
@@ -63,12 +126,15 @@ Pick an open issue and comment with your approach. The contribution guide covers
 
 ### Check a contribution
 
-With Python 3 installed, run these commands from the repository root. GitHub Actions runs the same checks on pull requests.
+With Python 3 installed, run these commands from the repository root. GitHub Actions runs the same checks on pull requests, including browser setup and filter tests.
 
 ```sh
 python -m unittest discover -s tests
+node --test tests/guest-progress.test.mjs
 npm run typecheck
 npm run build
+npx playwright install chromium
+npm run test:filters
 ```
 
 ## Roadmap
