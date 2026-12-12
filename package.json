@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:filters": "playwright test"
+    "test:filters": "playwright test",
+    "audit:prefetch": "node scripts/prefetch-audit.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
