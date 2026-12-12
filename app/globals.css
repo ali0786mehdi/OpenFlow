@@ -44,7 +44,7 @@ header {
   border-bottom: 1px solid var(--line);
 }
 .top,
-.top div,
+.top-links,
 .strip,
 .filters,
 .list a,
@@ -78,6 +78,7 @@ header {
   font-weight: 850;
   font-size: 1.35rem;
   letter-spacing: -0.06em;
+  padding-inline: 0.35rem;
 }
 .brand::before {
   content: "";
@@ -87,6 +88,22 @@ header {
   height: 0.65rem;
   margin-right: 0.48rem;
   border-radius: 2px;
+}
+/* Site header: keep every nav target at least 44px tall and let labels wrap as whole units. */
+.top-links {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.top .brand,
+.top-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-radius: 0.35rem;
+}
+.top-links a {
+  padding-inline: 0.65rem;
+  white-space: nowrap;
 }
 main {
   padding-block: clamp(2rem, 6vw, 5rem);
@@ -345,10 +362,16 @@ th {
 .skip {
   position: absolute;
   left: -100vw;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
 }
 .skip:focus {
   left: 0.5rem;
   background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
   z-index: 2;
 }
 @media (max-width: 650px) {
@@ -360,11 +383,17 @@ th {
     align-items: stretch;
     flex-direction: column;
   }
-  .top div {
-    gap: 0.7rem;
-  }
   .top {
     font-size: 0.9rem;
+    row-gap: 0.35rem;
+    padding-block: 0.45rem;
+  }
+  .top-links {
+    flex-basis: 100%;
+    gap: 0.6rem 0.5rem;
+  }
+  .top-links a {
+    padding-inline: 0.8rem;
   }
   .list a {
     gap: 0.4rem;
@@ -381,7 +410,6 @@ th {
 .personal > div { padding:1.2rem; background:var(--surface); border:1px solid var(--line); border-radius:.8rem; }
 .personal h2 { font-size:1.25rem; }
 .signin { display:grid; gap:.75rem; max-width:25rem; margin:1.5rem 0; }
-.top div { flex-wrap:wrap; }
 
 /* Structured learning tracks: use the existing site tokens and focus styles. */
 .learning-tracks { margin-block: 1.5rem; }
