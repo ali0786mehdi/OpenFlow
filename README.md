@@ -22,7 +22,7 @@ The homepage now features three dedicated subject cards. Each subject page group
 | --- | ---: | --- |
 | [DSA](content/dsa.json) | 20 | Implement a solution in your editor, check the examples, then compare your approach and complexity with the Python reference. Topics include linked lists, binary search, graphs, heaps, dynamic programming, and greedy algorithms. |
 | [Aptitude](content/aptitude.json) | 19 | Solve quantitative, logical, and verbal questions. Check the worked answers for topics such as recruiting-funnel data interpretation, work rates, probability, and ordering. |
-| [CS fundamentals](content/cs.json) | 11 | Answer interview questions on SQL, databases, operating systems, networks, OOP, and Git. Each answer includes an explanation. |
+| [CS fundamentals](content/cs.json) | 12 | Answer interview questions on SQL, databases, operating systems, networks, OOP, and Git. Each answer includes an explanation. |
 
 Counts above reflect the current question banks; the website calculates exercise and topic counts automatically. Explore the dedicated subject pages using the website navigation below.
 
