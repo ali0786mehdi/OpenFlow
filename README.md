@@ -2,9 +2,9 @@
 
 **Learn by track. Practise by topic. Contribute to open source.**
 
-OpenFlow helps students prepare for campus placement tests and technical interviews. Practice data structures and algorithms (DSA), aptitude, and CS fundamentals with **48 exercises** and an **eight-minute mock**. You can get started without an account or API key.
+OpenFlow is a beginner-friendly, open-source learning platform for campus placements and technical interviews. Explore structured DSA, aptitude and computer science practice with **51 exercises**, timed assessments, study tools and optional personalized learning progress. Start without an account or API key.
 
-[Live practice library](https://open-flow-sable.vercel.app/dashboard) · [Run locally](#run-locally) · [Find a good first issue](https://github.com/ali0786mehdi/OpenFlow/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contribution guide](CONTRIBUTING.md)
+[Explore learning tracks](https://open-flow-sable.vercel.app/tracks) · [Study tools](https://open-flow-sable.vercel.app/study) · [Live practice library](https://open-flow-sable.vercel.app/dashboard) · [Run locally](#run-locally) · [Find a good first issue](https://github.com/ali0786mehdi/OpenFlow/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contribution guide](CONTRIBUTING.md)
 
 ## Support OpenFlow
 
@@ -20,7 +20,7 @@ The homepage now features three dedicated subject cards. Each subject page group
 
 | Track | Exercises | What you do |
 | --- | ---: | --- |
-| [DSA](content/dsa.json) | 17 | Implement a solution in your editor, check the examples, then compare your approach and complexity with the Python reference. Topics include linked lists, binary search, graphs, heaps, dynamic programming, and greedy algorithms. |
+| [DSA](content/dsa.json) | 20 | Implement a solution in your editor, check the examples, then compare your approach and complexity with the Python reference. Topics include linked lists, binary search, graphs, heaps, dynamic programming, and greedy algorithms. |
 | [Aptitude](content/aptitude.json) | 19 | Solve quantitative, logical, and verbal questions. Check the worked answers for topics such as recruiting-funnel data interpretation, work rates, probability, and ordering. |
 | [CS fundamentals](content/cs.json) | 12 | Answer interview questions on SQL, databases, operating systems, networks, OOP, and Git. Each answer includes an explanation. |
 
@@ -38,7 +38,7 @@ Counts above reflect the current question banks; the website calculates exercise
 | Study tools | Daily challenge, recommended next exercises, completion summary, bookmarks and JSON progress export. |
 | Learner accounts | Optional email sign-in and configured GitHub OAuth; private synced practice answers. |
 
-## Website navigation
+### Website navigation
 
 | Page | Route |
 | --- | --- |
@@ -102,7 +102,7 @@ npm ci
 npm run dev
 ```
 
-Open the [local practice library](http://localhost:3000/dashboard). For a first coding drill, try [Find a pair within the exact budget](http://localhost:3000/practice/pair-budget).
+Open the [local learning hub](http://localhost:3000/tracks) or [local practice library](http://localhost:3000/dashboard). For a first coding drill, try [Find a pair within the exact budget](http://localhost:3000/practice/pair-budget).
 
 ## Enable learner accounts
 
@@ -116,7 +116,7 @@ Open the [local practice library](http://localhost:3000/dashboard). For a first 
 
 OpenFlow is an accepted WOCS project. [Register with Code Social](https://woc.codesocial.tech), then choose a [WOCS issue](https://github.com/ali0786mehdi/OpenFlow/issues?q=is%3Aissue+is%3Aopen+label%3Awocs). Use the [Code Social Discord](https://discord.gg/MSTNyRSPYW) and look for OpenFlow under `#find-a-project` for public project discussions.
 
-Pick an open issue and comment with your approach. The contribution guide covers forking, adding an exercise, and opening a pull request. [Good first issues](https://github.com/ali0786mehdi/OpenFlow/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contribution guide](CONTRIBUTING.md)
+Pick an open issue, check its assignee, comment with your approach and request assignment. Wait for maintainer assignment before implementation. The contribution guide covers forking, adding an exercise, and opening a pull request. [Good first issues](https://github.com/ali0786mehdi/OpenFlow/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contribution guide](CONTRIBUTING.md)
 
 | If you enjoy… | Start here |
 | --- | --- |
@@ -126,7 +126,7 @@ Pick an open issue and comment with your approach. The contribution guide covers
 
 ### Check a contribution
 
-With Python 3 installed, run these commands from the repository root. GitHub Actions runs the same checks on pull requests, including browser setup and filter tests.
+With Node.js 22, npm and Python 3 installed, run these checks from the repository root. See CONTRIBUTING.md for the full verification workflow. Browser tests run in guest mode without Supabase credentials.
 
 ```sh
 python -m unittest discover -s tests
@@ -139,6 +139,64 @@ npm run test:filters
 
 ## Roadmap
 
-Next on the curriculum roadmap are [SQL query-writing exercises](https://github.com/ali0786mehdi/OpenFlow/issues/6). Later milestones include recursion, backtracking, longer verbal reasoning sets, and coding assessments with language-specific test cases.
+### Available now
+
+- Structured learning tracks and topic groups ([#81](https://github.com/ali0786mehdi/OpenFlow/pull/81)).
+- Practice dashboard, timed mocks, optional accounts and study tools.
+
+### Current contributor priorities
+
+- [#82 — Polish the three main learning cards](https://github.com/ali0786mehdi/OpenFlow/issues/82).
+- [#83 — Improve topic cards and exercise lists](https://github.com/ali0786mehdi/OpenFlow/issues/83).
+- [#84 — Refine track headers and navigation](https://github.com/ali0786mehdi/OpenFlow/issues/84).
+- [#6 — SQL query-writing exercises](https://github.com/ali0786mehdi/OpenFlow/issues/6).
+- Expand original exercises, including backtracking and longer verbal reasoning sets.
+
+### Planned direction
+
+- Dedicated topic lessons with concepts, worked examples and practice.
+- Progressive beginner-to-advanced learning paths.
+- Modular content folders while preserving existing exercise IDs.
+- Topic-level progress, achievements and daily learning streaks.
+- Coding assessments with language-specific test cases.
+
+Planned milestones are not shipped features.
+
+## The People Behind OpenFlow
+
+<p align="center">
+  <b>Built by contributors. Driven by curiosity. Open to everyone.</b>
+</p>
+
+Every contribution makes OpenFlow a better learning platform for the next developer.
+
+<p align="center">
+  <a href="https://github.com/ali0786mehdi/OpenFlow/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=ali0786mehdi/OpenFlow" alt="OpenFlow Contributors" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Adonaaai">@Adonaaai</a> ·
+  <a href="https://github.com/KLATBOSS">@KLATBOSS</a> ·
+  <a href="https://github.com/Nandaninaulaa">@Nandaninaulaa</a> ·
+  <a href="https://github.com/Siddharth-AI">@Siddharth-AI</a> ·
+  <a href="https://github.com/suirindo">@suirindo</a> ·
+  <a href="https://github.com/YUCAVALCANTE">@YUCAVALCANTE</a>
+</p>
+
+The names above recognize community members with merged pull requests at the time of this update. Explore the contributor graph for ongoing contributions.
+
+<p align="center">
+  <b>Your next contribution starts here.</b>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ali0786mehdi/OpenFlow/issues">Explore Open Issues</a>
+  ·
+  <a href="./CONTRIBUTING.md">Contribution Guide</a>
+  ·
+  <a href="https://github.com/ali0786mehdi/OpenFlow/graphs/contributors">Meet Our Contributors</a>
+</p>
 
 [MIT license](LICENSE) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md)
