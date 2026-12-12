@@ -6,6 +6,9 @@
   --ink: #f2f6f2;
   --muted: #adbcbd;
   --accent: #b2f684;
+  --accent-soft: rgba(178, 246, 132, 0.12);
+  --danger: #c96a6a;
+  --danger-soft: rgba(201, 106, 106, 0.14);
 }
 * {
   box-sizing: border-box;
@@ -267,6 +270,30 @@ footer {
   border: 1px solid var(--line);
   border-radius: 0.3rem;
   cursor: pointer;
+}
+/* Quiz answer options and feedback states (issue #138, scoped to /practice). */
+.options .option {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+}
+.options .option.selected,
+.options .option.correct {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.options .option.incorrect {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.feedback.feedback-ok {
+  border-color: var(--accent);
+}
+.feedback.feedback-review {
+  border-color: var(--line);
 }
 fieldset {
   border: 0;
