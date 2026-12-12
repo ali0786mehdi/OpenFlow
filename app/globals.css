@@ -416,6 +416,10 @@ th {
   border-color: var(--accent);
   color: var(--accent);
 }
+.mock-nav-link:focus-visible {
+  outline: 3px solid #ffd87f;
+  outline-offset: 2px;
+}
 .mock-nav-link.is-answered {
   background: var(--accent);
   border-color: var(--accent);
