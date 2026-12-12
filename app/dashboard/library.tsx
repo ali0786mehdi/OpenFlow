@@ -169,7 +169,17 @@ export default function Library({
       {!visible.length && (
         <p>
           Try a different track or search term, or turn off the missed-question
-          filter.
+          filter.{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setTrack("All");
+              setSearch("");
+              setReview(false);
+            }}
+          >
+            Clear filters
+          </button>
         </p>
       )}
     </main>

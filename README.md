@@ -2,7 +2,7 @@
 
 **Learn by track. Practise by topic. Contribute to open source.**
 
-OpenFlow is a beginner-friendly, open-source learning platform for campus placements and technical interviews. Explore structured DSA, aptitude and computer science practice with **46 exercises**, timed assessments, study tools and optional personalized learning progress. Start without an account or API key.
+OpenFlow is a beginner-friendly, open-source learning platform for campus placements and technical interviews. Explore structured DSA, aptitude and computer science practice with **48 exercises**, timed assessments, study tools and optional personalized learning progress. Start without an account or API key.
 
 [Explore learning tracks](https://open-flow-sable.vercel.app/tracks) · [Study tools](https://open-flow-sable.vercel.app/study) · [Live practice library](https://open-flow-sable.vercel.app/dashboard) · [Run locally](#run-locally) · [Find a good first issue](https://github.com/ali0786mehdi/OpenFlow/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contribution guide](CONTRIBUTING.md)
 
@@ -20,8 +20,8 @@ The homepage now features three dedicated subject cards. Each subject page group
 
 | Track | Exercises | What you do |
 | --- | ---: | --- |
-| [DSA](content/dsa.json) | 17 | Implement a solution in your editor, check the examples, then compare your approach and complexity with the Python reference. Topics include linked lists, binary search, graphs, heaps, dynamic programming, and greedy algorithms. |
-| [Aptitude](content/aptitude.json) | 18 | Solve quantitative, logical, and verbal questions. Check the worked answers for topics such as recruiting-funnel data interpretation, work rates, probability, and ordering. |
+| [DSA](content/dsa.json) | 18 | Implement a solution in your editor, check the examples, then compare your approach and complexity with the Python reference. Topics include linked lists, binary search, graphs, heaps, dynamic programming, and greedy algorithms. |
+| [Aptitude](content/aptitude.json) | 19 | Solve quantitative, logical, and verbal questions. Check the worked answers for topics such as recruiting-funnel data interpretation, work rates, probability, and ordering. |
 | [CS fundamentals](content/cs.json) | 11 | Answer interview questions on SQL, databases, operating systems, networks, OOP, and Git. Each answer includes an explanation. |
 
 Counts above reflect the current question banks; the website calculates exercise and topic counts automatically. Explore the dedicated subject pages using the website navigation below.
@@ -161,5 +161,42 @@ npm run test:filters
 - Coding assessments with language-specific test cases.
 
 Planned milestones are not shipped features.
+
+## The People Behind OpenFlow
+
+<p align="center">
+  <b>Built by contributors. Driven by curiosity. Open to everyone.</b>
+</p>
+
+Every contribution makes OpenFlow a better learning platform for the next developer.
+
+<p align="center">
+  <a href="https://github.com/ali0786mehdi/OpenFlow/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=ali0786mehdi/OpenFlow" alt="OpenFlow Contributors" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Adonaaai">@Adonaaai</a> ·
+  <a href="https://github.com/KLATBOSS">@KLATBOSS</a> ·
+  <a href="https://github.com/Nandaninaulaa">@Nandaninaulaa</a> ·
+  <a href="https://github.com/Siddharth-AI">@Siddharth-AI</a> ·
+  <a href="https://github.com/suirindo">@suirindo</a> ·
+  <a href="https://github.com/YUCAVALCANTE">@YUCAVALCANTE</a>
+</p>
+
+The names above recognize community members with merged pull requests at the time of this update. Explore the contributor graph for ongoing contributions.
+
+<p align="center">
+  <b>Your next contribution starts here.</b>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ali0786mehdi/OpenFlow/issues">Explore Open Issues</a>
+  ·
+  <a href="./CONTRIBUTING.md">Contribution Guide</a>
+  ·
+  <a href="https://github.com/ali0786mehdi/OpenFlow/graphs/contributors">Meet Our Contributors</a>
+</p>
 
 [MIT license](LICENSE) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md)
