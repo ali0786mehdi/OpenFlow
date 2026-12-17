@@ -114,6 +114,7 @@ Thanks to everyone who writes exercises, tests solutions, improves accessibility
 
 <!-- contributors:start -->
 <p align="center">
+  <a href="https://github.com/AdityaxDeore">@AdityaxDeore</a> ·
   <a href="https://github.com/Adonaaai">@Adonaaai</a> ·
   <a href="https://github.com/akshj17">@akshj17</a> ·
   <a href="https://github.com/Babin123456">@Babin123456</a> ·
