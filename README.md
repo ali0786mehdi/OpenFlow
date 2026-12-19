@@ -138,6 +138,7 @@ Thanks to everyone who writes exercises, tests solutions, improves accessibility
   <a href="https://github.com/Subhadip-Paul2006">@Subhadip-Paul2006</a> ·
   <a href="https://github.com/suirindo">@suirindo</a> ·
   <a href="https://github.com/tushar-313">@tushar-313</a> ·
+  <a href="https://github.com/YASWANTH1976">@YASWANTH1976</a> ·
   <a href="https://github.com/YUCAVALCANTE">@YUCAVALCANTE</a>
 </p>
 <!-- contributors:end -->
