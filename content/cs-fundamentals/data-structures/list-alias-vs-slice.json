@@ -1,0 +1,15 @@
+{
+  "id": "list-alias-vs-slice",
+  "track": "CS fundamentals",
+  "topic": "Data structures",
+  "title": "Python list alias versus full slice",
+  "prompt": "In Python 3, what does this code print?\n\nnums = [4, 7, 9]\nalias = nums\ncopied = nums[:]\nnums[0] = 1\nnums.append(12)\nprint(alias, copied)",
+  "options": [
+    "[4, 7, 9] [4, 7, 9]",
+    "[1, 7, 9, 12] [4, 7, 9]",
+    "[1, 7, 9, 12] [1, 7, 9, 12]",
+    "[4, 7, 9] [1, 7, 9, 12]"
+  ],
+  "answer": 1,
+  "explanation": "alias = nums creates no new list: both names refer to the same object. nums[:] builds a new outer list holding [4, 7, 9]. Assigning to nums[0] and appending 12 change the original list in place, so alias shows [1, 7, 9, 12] while copied stays [4, 7, 9]. A full slice is only a shallow copy: nested mutable objects would still be shared. This example is unaffected because the elements are integers."
+}
