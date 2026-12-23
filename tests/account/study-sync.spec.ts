@@ -80,3 +80,35 @@ test("saved plan checkmarks transfer and stale writes cannot erase them", async 
   await expect(second.getByLabel("Complete day 2")).not.toBeChecked();
   await second.close();
 });
+
+test("account mission order survives a fresh browser without guest storage", async ({ page, browser }) => {
+  const connect = fixture();
+  const other = await browser.newPage({ baseURL: "http://127.0.0.1:3201" });
+  for (const device of [page, other]) {
+    await connect(device);
+    await device.addInitScript(() => sessionStorage.setItem("fixture-session", "signed-in"));
+    await device.route("**/fixture-evidence", route => route.fulfill({ json: [] }));
+    await device.route("**/fixture-reviews", route => {
+      const { answers, name, where } = route.request().postDataJSON();
+      const data = name ? "2099-12-23" : answers || where?.exercise_id ? []
+        : [{ exercise_id: id, due_date: "2020-01-01" }];
+      return route.fulfill({ json: { data } });
+    });
+    await device.goto("/study?signed-in");
+  }
+  await page.getByRole("region", { name: "Personalised daily mission" }).getByRole("combobox").selectOption("5");
+  await page.getByRole("button", { name: "Start mission" }).click();
+  await expect(page).toHaveURL(/mission=/);
+  await page.getByRole("radio").nth(quizzes[0].answer).check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("button", { name: "Next in mission" }).click();
+  await expect(page).not.toHaveURL(new RegExp("/practice/" + id + "[?]"));
+  const resumedUrl = page.url();
+  await other.reload();
+  await expect(other.getByRole("button", { name: "Resume mission" })).toBeVisible();
+  await expect(other.getByText(/1 \/ 5 today/)).toBeVisible();
+  expect(await other.evaluate(() => localStorage.getItem("openflow.daily-mission.v1"))).toBeNull();
+  await other.getByRole("button", { name: "Resume mission" }).click();
+  await expect(other).toHaveURL(resumedUrl);
+  await other.close();
+});

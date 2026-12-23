@@ -132,6 +132,7 @@ export function saveReviewQueue(entries: ReviewEntry[]): string {
       REVIEW_QUEUE_STORAGE_KEY,
       JSON.stringify({ version: 1, entries }),
     );
+    window.dispatchEvent?.(new Event("openflow:reviews"));
     return "";
   } catch {
     return "Could not save review queue. Check browser storage.";

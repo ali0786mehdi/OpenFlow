@@ -6,7 +6,7 @@ export function AccountLink() { return null; }
 export function useAccount() {
   const [loading, setLoading] = useState(true);
   useEffect(() => setLoading(false), []);
-  return { loading, user: !loading && location.search === "?signed-in" ? { id: "learner-1", email: "test@example.com" } : null };
+  return { loading, user: !loading && (location.search === "?signed-in" || sessionStorage.getItem("fixture-session") === "signed-in") ? { id: "learner-1", email: "test@example.com" } : null };
 }
 
 function request(method) {

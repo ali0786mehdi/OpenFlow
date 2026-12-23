@@ -3,15 +3,19 @@
 import { usePracticeBadges } from "@/app/achievements/usePracticeBadges";
 import { PracticeNote } from "@/app/mistakes/Editor";
 import Link from "next/link";
-import { useState } from "react";
+import { MissionFooter } from "@/components/study/DailyMission";
+import { Suspense, useEffect, useState } from "react";
 import { isDrill, type Question } from "@/lib/catalog";
 import { useProgress } from "@/lib/progress";
 
 export default function Exercise({ q, next }: { q: Question; next?: string }) {
   const { answers, ready, record, warning, retryLoad, reviewDue, reviewDate, accountReview } = useProgress(isDrill(q) ? undefined : q.id);
+  const [submitted, setSubmitted] = useState(false);
   const [choice, setChoice] = useState<number | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
-  const saved = reviewDue ? undefined : answers[q.id];
+  const [mission, setMission] = useState(false);
+  useEffect(() => setMission(new URLSearchParams(window.location.search).has("mission")), []);
+  const saved = reviewDue || (mission && (!submitted || warning) && !isDrill(q)) ? undefined : answers[q.id];
   const badges = usePracticeBadges(q.id, answers, ready, warning);
 
   async function copySolution(code: string) {
@@ -146,6 +150,7 @@ export default function Exercise({ q, next }: { q: Question; next?: string }) {
               disabled={!ready || choice === null}
               onClick={() => {
                 if (choice === null) return;
+                setSubmitted(true);
                 badges.submitted(choice);
                 void record(q.id, choice);
               }}
@@ -168,8 +173,9 @@ export default function Exercise({ q, next }: { q: Question; next?: string }) {
                 disabled={!ready}
                 className="secondary"
                 onClick={() => {
+                  setSubmitted(false);
                   setChoice(null);
-                  record(q.id);
+                  if (!mission) record(q.id);
                 }}
               >
                 Try again
@@ -181,11 +187,15 @@ export default function Exercise({ q, next }: { q: Question; next?: string }) {
       {warning && <p role="status">{warning} {!ready && <button onClick={retryLoad}>Retry</button>}</p>}
       {(isDrill(q) || saved !== undefined) && <PracticeNote question={q} />}
       <footer>
-        {next ? (
-          <Link href={`/practice/${next}`}>Next exercise →</Link>
-        ) : (
-          <Link href="/dashboard">Back to practice library →</Link>
-        )}
+        <Suspense fallback={<Link href="/dashboard">Practice library</Link>}>
+          <MissionFooter id={q.id} attempted={ready && !warning && (isDrill(q) ? saved === true : submitted && saved !== undefined)}>
+            {next ? (
+              <Link href={`/practice/${next}`}>Next exercise →</Link>
+            ) : (
+              <Link href="/dashboard">Back to practice library →</Link>
+            )}
+          </MissionFooter>
+        </Suspense>
       </footer>
     </main>
   );

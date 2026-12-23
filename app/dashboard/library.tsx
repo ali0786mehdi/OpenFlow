@@ -1,5 +1,6 @@
 "use client";
 
+import DailyMission from "@/components/study/DailyMission";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { catalog, tracks, isDrill } from "@/lib/catalog";
@@ -95,6 +96,7 @@ export default function Library({
       </p>
       {warning && <p role="status">{warning} <button onClick={retryLoad}>Retry</button></p>}
       {!user && auth && <p><Link href="/account">Sign in to save progress across devices →</Link></p>}
+      <DailyMission answers={answers} ready={ready} compact />
       {user && ready && <section aria-label="Personal progress" className="personal">
         {tracks.map(t => {
           const items = catalog.filter(q => q.track === t);
