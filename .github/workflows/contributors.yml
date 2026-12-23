@@ -52,16 +52,31 @@ jobs:
             exit 0
           fi
 
-          branch="automation/contributor-credits/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          # Reuse an identical proposal after a policy block, without rewriting a branch.
+          branch="automation/contributor-credits/$(git rev-parse HEAD)-$(git hash-object README.md)"
+          compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+            echo "A credits branch already exists. [Review changes and open a PR]($compare)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+          fi
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- README.md
           git commit -m "docs: refresh OpenFlow contributor credits" -- README.md
           git push origin "HEAD:refs/heads/$branch"
-          if ! gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+          if ! result=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
             --title "docs: refresh OpenFlow contributor credits" \
-            --body "Automated README contributor credit update. Review the diff and approve workflow execution if requested. Merge only after required checks pass."; then
+            --body "Automated README contributor credit update. Review the diff and approve workflow execution if requested. Merge only after required checks pass." 2>&1); then
+            if [[ "$result" == *"GitHub Actions is not permitted to create or approve pull requests"* ]]; then
+              echo "::warning::Repository policy requires a maintainer to open the credits PR."
+              echo "[Review the generated README and open a PR]($compare)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "$result" >&2
             echo "::error::Could not create credits PR. Check Actions permissions or open a PR manually from $branch. Main was not modified."
             exit 1
           fi
