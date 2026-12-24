@@ -8,6 +8,7 @@ on:
       - 'supabase/tests/practice_reviews.sql'
       - 'supabase/tests/practice_answer_validation.sql'
       - 'supabase/tests/practice_answer_api.py'
+      - 'supabase/tests/practice_answer_catalog_sync.py'
       - 'scripts/build_practice_answer_catalog.py'
       - 'content/**'
       - '.github/workflows/achievement-db.yml'
@@ -19,6 +20,7 @@ on:
       - 'supabase/tests/practice_reviews.sql'
       - 'supabase/tests/practice_answer_validation.sql'
       - 'supabase/tests/practice_answer_api.py'
+      - 'supabase/tests/practice_answer_catalog_sync.py'
       - 'scripts/build_practice_answer_catalog.py'
       - 'content/**'
       - '.github/workflows/achievement-db.yml'
@@ -75,6 +77,7 @@ jobs:
           python3 scripts/build_practice_answer_catalog.py > "$RUNNER_TEMP/practice-answer-catalog.sql"
           psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/practice-answer-catalog.sql"
           psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/practice-answer-catalog.sql"
+          python3 -m supabase.tests.practice_answer_catalog_sync
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/achievement_evidence.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/study_items.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/practice_reviews.sql
