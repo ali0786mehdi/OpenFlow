@@ -34,6 +34,13 @@ def catalog_rows(content=CONTENT):
                 or exercise_id in rows
             ):
                 raise ValueError(f"Invalid or duplicate exercise ID: {path}")
+            if "referenceSql" in record:
+                if (folder != "cs-fundamentals" or "options" in record or "answer" in record
+                        or "code" in record or not isinstance(record["referenceSql"], str)
+                        or not record["referenceSql"].strip()):
+                    raise ValueError(f"Invalid SQL exercise: {path}")
+                rows[exercise_id] = "drill"
+                continue
             if kind == "drill":
                 if not isinstance(record.get("code"), str) or not record["code"].strip():
                     raise ValueError(f"Invalid drill: {path}")

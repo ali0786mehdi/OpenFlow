@@ -51,3 +51,24 @@ test("a missed quiz syncs to a fresh browser and a due answer stays hidden until
     await context.close();
   }
 });
+
+test("SQL practice saves only a self-assessment and restores it on reload", async ({ page }) => {
+  const id = "sql-lab-scores";
+  const rows: { exercise_id: string; answer: boolean }[] = [];
+  await page.route("**/fixture-study", route => route.fulfill({ json: { data: [] } }));
+  await page.route("**/fixture-reviews", async route => {
+    const input = route.request().postDataJSON();
+    if (input.answers) return route.fulfill({ json: { data: rows } });
+    expect(input).toEqual({ upsert: { learner_id: "learner-1", exercise_id: id, answer: true } });
+    rows.push(input.upsert);
+    await route.fulfill({ json: { error: null } });
+  });
+  await page.goto("/practice/" + id + "?signed-in");
+  await page.getByLabel("Your SQL query").fill("SELECT 1");
+  await page.getByRole("button", { name: "Mark self-solved" }).click();
+  const undo = page.getByRole("button", { name: "Undo self-solved" });
+  await expect(undo).toBeEnabled();
+  await page.reload();
+  await expect(undo).toBeEnabled();
+  expect(rows).toHaveLength(1);
+});

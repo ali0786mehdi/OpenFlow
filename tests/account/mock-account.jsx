@@ -53,9 +53,17 @@ function from(table) {
     return builder;
   }
   if (table === "study_items") return studyQuery();
+  if (table === "practice_answers" && location.pathname.startsWith("/practice/")) {
+    return {
+      upsert: row => fixtureReview({ upsert: row }),
+      select: () => ({ eq(column, learner) {
+        if (column !== "learner_id" || learner !== "learner-1") throw new Error("Missing learner scope");
+        return fixtureReview({ answers: true });
+      } }),
+    };
+  }
   return { select: () => ({ eq: (column, learner) => {
     if (column !== "learner_id" || learner !== "learner-1") throw new Error("Missing learner scope");
-    if (table === "practice_answers" && location.pathname.startsWith("/practice/")) return fixtureReview({ answers: true });
     if (table === "practice_answers") return Promise.resolve({ data: [], error: null });
     if (table !== "achievement_evidence") throw new Error("Unknown table");
     return { in: async (field, ids) => {

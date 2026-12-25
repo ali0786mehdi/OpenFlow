@@ -13,6 +13,12 @@ MIGRATION = ROOT / "supabase/migrations/202612240001_practice_answer_validation.
 
 
 class PracticeAnswerCatalogTest(unittest.TestCase):
+    def test_sql_progress_uses_boolean_drill_answers(self):
+        rows = dict(catalog_rows())
+        self.assertEqual(rows["sql-empty-workshops"], "drill")
+        self.assertEqual(rows["sql-lab-scores"], "drill")
+        self.assertEqual(rows["sql-join"], "quiz")
+
     def test_seed_ids_are_retained_with_same_kind(self):
         current = dict(catalog_rows())
         seed = re.findall(r"^  \('([a-z0-9-]+)', '(drill|quiz)'\)[,;]$", MIGRATION.read_text(), re.M)

@@ -20,6 +20,7 @@ The [learning hub](https://open-flow-sable.vercel.app/tracks) shows live exercis
 
 ## Plan a practice session
 
+- **Practising SQL?** Search the library for `SQL` and open *Rank labs by average score* or *Find workshops without confirmed bookings*. Copy the schema and sample rows into a fresh SQLite database, run your own query there and compare the columns and ordered rows. Reveal the reference query to check your approach. Only the self-solved mark is saved. These drills stay out of timed mocks.
 - **Have eight minutes?** [Start a mock](https://open-flow-sable.vercel.app/mock) with three aptitude and three CS questions. Review your score and each explanation when you finish or time runs out.
 - **Working on one topic?** Search the [practice library](https://open-flow-sable.vercel.app/dashboard) for `medium greedy`. Try [room scheduling](https://open-flow-sable.vercel.app/practice/interview-room-bookings) followed by [minimum-cost batch merging](https://open-flow-sable.vercel.app/practice/minimum-batch-merge-cost).
 - **Returning after a break?** Open [Study tools](https://open-flow-sable.vercel.app/study) and choose a daily mission of 3, 5 or 10 exercises. Missed quizzes come first, followed by new exercises across tracks. You can also bookmark exercises, try the daily challenge or export progress as JSON.

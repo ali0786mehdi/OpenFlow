@@ -704,6 +704,14 @@ th {
   color: var(--ink);
 }
 
+textarea.drill-code {
+  display: block;
+  width: 100%;
+  margin-top: .5rem;
+  font-family: monospace;
+  resize: vertical;
+}
+
 .drill-complexity {
   display: inline-block;
   padding: 0.25rem 0.65rem;

@@ -1,0 +1,14 @@
+{
+  "id": "sql-lab-scores",
+  "track": "CS fundamentals",
+  "topic": "SQL",
+  "title": "Rank labs by average score",
+  "level": "Easy",
+  "prompt": "Write a SQLite query returning lab and average_score for labs with at least two graded submissions. Ignore NULL scores. Sort by average_score descending, then lab ascending.",
+  "schema": "CREATE TABLE submissions (\n  id INTEGER PRIMARY KEY,\n  lab TEXT NOT NULL,\n  score INTEGER\n);",
+  "sampleRows": "INSERT INTO submissions VALUES\n  (1, 'C', 90), (2, 'C', 80),\n  (3, 'A', 70), (4, 'A', 100),\n  (5, 'B', 95), (6, 'B', NULL),\n  (7, 'D', 91), (8, 'D', 90), (9, 'D', NULL);",
+  "expectedColumns": ["lab", "average_score"],
+  "expectedRows": [["D", 90.5], ["A", 85], ["C", 85]],
+  "referenceSql": "SELECT lab, AVG(score) AS average_score\nFROM submissions\nGROUP BY lab\nHAVING COUNT(score) >= 2\nORDER BY average_score DESC, lab ASC;",
+  "explanation": "COUNT(score) and AVG(score) both ignore NULL. COUNT(*) would include lab B even though only one submission has a grade. A and C tie, so the lab name decides their order."
+}

@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import re
+import sqlite3
+from contextlib import closing
 import subprocess
 import sys
 import shutil
@@ -110,14 +112,45 @@ class CatalogTest(unittest.TestCase):
                             self.assertIsInstance(example, list)
                             self.assertEqual(len(example), 2)
                             self.assertIsInstance(example[0], list)
+                    elif "referenceSql" in q:
+                        self.assertEqual(name, "cs")
+                        self.assertIn(q["level"], ["Easy", "Medium", "Hard"])
+                        for field in ["code", "options", "answer"]:
+                            self.assertNotIn(field, q)
+                        for field in ["schema", "sampleRows", "referenceSql"]:
+                            self.assertTrue(q[field].strip())
+                        self.assertTrue(q["expectedRows"])
+                        self.assertTrue(q["expectedColumns"])
                     else:
-                        self.assertNotIn("code", q, "The UI treats entries with code as DSA drills")
+                        self.assertNotIn("code", q)
                         self.assertIsInstance(q["options"], list)
                         self.assertEqual(len(q["options"]), 4)
                         self.assertEqual(len({option.strip() for option in q["options"]}), 4)
                         self.assertTrue(all(option.strip() for option in q["options"]))
                         self.assertIs(type(q["answer"]), int)
                         self.assertIn(q["answer"], range(4))
+
+    def test_sql_reference_results(self):
+        exercises = {q["id"]: q for q in load_bank("cs") if "referenceSql" in q}
+        self.assertTrue({"sql-lab-scores", "sql-empty-workshops"} <= exercises.keys())
+        for key, q in exercises.items():
+            with self.subTest(id=key), closing(sqlite3.connect(":memory:")) as db:
+                db.execute("PRAGMA foreign_keys = ON")
+                db.executescript(q["schema"])
+                db.executescript(q["sampleRows"])
+                db.execute("PRAGMA query_only = ON")
+                result = db.execute(q["referenceSql"])
+                self.assertEqual([col[0] for col in result.description], q["expectedColumns"])
+                self.assertEqual([list(row) for row in result], q["expectedRows"])
+                if key == "sql-lab-scores":
+                    # Counting every row would incorrectly admit B.
+                    self.assertEqual(db.execute(
+                        "SELECT COUNT(*), COUNT(score) FROM submissions WHERE lab = 'B'"
+                    ).fetchone(), (2, 1))
+                if key == "sql-empty-workshops":
+                    self.assertEqual(db.execute(
+                        "SELECT w.id FROM workshops w LEFT JOIN bookings b ON b.workshop_id = w.id WHERE b.id IS NULL"
+                    ).fetchall(), [(3,)])
 
     def test_reference_solutions(self):
         harness = """
