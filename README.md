@@ -122,18 +122,21 @@ Thanks to everyone who writes exercises, tests solutions, improves accessibility
 
 <!-- contributors:start -->
 <p align="center">
+  <a href="https://github.com/aaniya22">@aaniya22</a> ·
   <a href="https://github.com/AdityaxDeore">@AdityaxDeore</a> ·
   <a href="https://github.com/Adonaaai">@Adonaaai</a> ·
   <a href="https://github.com/akshj17">@akshj17</a> ·
   <a href="https://github.com/Babin123456">@Babin123456</a> ·
   <a href="https://github.com/Deepanshi-0103">@Deepanshi-0103</a> ·
   <a href="https://github.com/flaviomartil">@flaviomartil</a> ·
+  <a href="https://github.com/garima72">@garima72</a> ·
   <a href="https://github.com/gourav-shaw">@gourav-shaw</a> ·
   <a href="https://github.com/KLATBOSS">@KLATBOSS</a> ·
   <a href="https://github.com/likhitha827">@likhitha827</a> ·
   <a href="https://github.com/MantashaTaibani">@MantashaTaibani</a> ·
   <a href="https://github.com/MugdhoAI">@MugdhoAI</a> ·
   <a href="https://github.com/Nandaninaulaa">@Nandaninaulaa</a> ·
+  <a href="https://github.com/PratikWani8">@PratikWani8</a> ·
   <a href="https://github.com/Rashtra03">@Rashtra03</a> ·
   <a href="https://github.com/RaunakTiwari798">@RaunakTiwari798</a> ·
   <a href="https://github.com/SarthakB-06">@SarthakB-06</a> ·
