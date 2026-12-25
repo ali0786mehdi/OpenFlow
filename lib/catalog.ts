@@ -2,14 +2,16 @@ import dsa from "../generated/dsa.json";
 import aptitude from "../generated/aptitude.json";
 import fundamentals from "../generated/cs.json";
 
-export type Drill = (typeof dsa)[number];
+export type SqlExercise = Extract<(typeof fundamentals)[number], { referenceSql: string }>;
+// Python and SQL drills both save a self-assessment, never an option index.
+export type Drill = (typeof dsa)[number] | SqlExercise;
 export type Quiz = (typeof aptitude)[number];
 export type Question = Drill | Quiz;
 export const tracks = ["DSA", "Aptitude", "CS fundamentals"] as const;
 export const catalog: Question[] = [...dsa, ...aptitude, ...fundamentals];
-export const quizzes = [...aptitude, ...fundamentals];
+export const quizzes = catalog.filter((q): q is Quiz => "options" in q);
 export function isDrill(q: Question): q is Drill {
-  return "code" in q;
+  return "code" in q || "referenceSql" in q;
 }
 
 /**

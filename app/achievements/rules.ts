@@ -72,7 +72,7 @@ export function achievements(answers: Answers, history: History, today: number) 
   let correct = 0, aptitude = 0, cs = 0, fixed = 0, coding = 0;
   for (const q of catalog) {
     if (isDrill(q)) {
-      if (answers[q.id] === true) coding++;
+      if (q.track === "DSA" && answers[q.id] === true) coding++;
       continue;
     }
     const e = history.get(q.id);

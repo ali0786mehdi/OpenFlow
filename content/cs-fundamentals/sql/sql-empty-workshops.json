@@ -1,0 +1,14 @@
+{
+  "id": "sql-empty-workshops",
+  "track": "CS fundamentals",
+  "topic": "SQL",
+  "title": "Find workshops without confirmed bookings",
+  "level": "Medium",
+  "prompt": "Write a SQLite query returning id and title for workshops with no confirmed bookings. Include workshops with only cancelled bookings and those with no bookings at all. Sort by id ascending.",
+  "schema": "CREATE TABLE workshops (\n  id INTEGER PRIMARY KEY, title TEXT NOT NULL\n);\nCREATE TABLE bookings (\n  id INTEGER PRIMARY KEY,\n  workshop_id INTEGER REFERENCES workshops(id),\n  status TEXT NOT NULL\n);",
+  "sampleRows": "INSERT INTO workshops VALUES\n  (1, 'Print'), (2, 'Clay'), (3, 'Glass'), (4, 'Ink');\nINSERT INTO bookings VALUES\n  (1, 1, 'confirmed'), (2, 1, 'cancelled'),\n  (3, 2, 'cancelled'), (4, 4, 'confirmed'),\n  (5, NULL, 'confirmed');",
+  "expectedColumns": ["id", "title"],
+  "expectedRows": [[2, "Clay"], [3, "Glass"]],
+  "referenceSql": "SELECT w.id, w.title\nFROM workshops AS w\nWHERE NOT EXISTS (\n  SELECT 1 FROM bookings AS b\n  WHERE b.workshop_id = w.id\n    AND b.status = 'confirmed'\n)\nORDER BY w.id;",
+  "explanation": "Clay has only a cancellation and Glass has no bookings. Print has a confirmation as well as a cancellation, so it stays out. NOT EXISTS checks each workshop independently. A NOT IN subquery that includes the NULL workshop ID would lose both expected rows."
+}

@@ -34,7 +34,7 @@ test("history is per learner and awards one correction per distinct quiz", () =>
 
 test("existing progress counts without fabricated streaks or graded DSA credit", () => {
   const q = quizzes[0];
-  const result = achievements({ [q.id]: q.answer, "pair-budget": true, "peak-window": true, "first-slot": true }, new Map(), 100);
+  const result = achievements({ [q.id]: q.answer, "pair-budget": true, "peak-window": true, "first-slot": true, "sql-lab-scores": true }, new Map(), 100);
   expect(result.correct).toBe(1);
   expect(result.current).toBe(0);
   expect(result.fixed).toBe(0);

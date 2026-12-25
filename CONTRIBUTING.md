@@ -50,7 +50,9 @@ Create one JSON object in `content/<track>/<topic>/<id>.json`. For example, see 
 | --- | --- |
 | `content/dsa/` | Track, topic, difficulty (`level`), title, constraints in the prompt, hint, explanation, complexity and Python `solve` implementation. Add example pairs of `[argument_list, expected_return]`, including a boundary case. |
 | `content/aptitude/` | Aptitude track, topic, title, prompt, four distinct options, zero-based correct answer index, and a worked explanation. Show units and intermediate calculations when relevant. |
-| `content/cs-fundamentals/` | CS fundamentals track, topic, title, prompt, four distinct options, zero-based correct answer index and a technical explanation. State any language or database assumptions. |
+| `content/cs-fundamentals/` | For quizzes, include the CS fundamentals track, topic, title, prompt, four distinct options, zero-based correct answer index and a technical explanation. State any language or database assumptions. |
+
+For a [SQLite drill](content/cs-fundamentals/sql/sql-lab-scores.json), use topic `SQL` and include a title, prompt, level, explanation, `schema`, `sampleRows`, `expectedColumns`, `expectedRows` and `referenceSql`. Omit quiz options, answer index and Python code. Specify a deterministic sort order, including ties. Content tests run the setup and reference query in a fresh SQLite database and compare columns and ordered rows. The account catalogue sync registers these IDs as self-solved drills.
 
 Use content you have permission to publish under the repository license. Keep distractors plausible and check the answer independently. The quiz grader and mock use the same bank.
 
