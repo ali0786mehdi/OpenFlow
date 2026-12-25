@@ -122,6 +122,7 @@ Thanks to everyone who writes exercises, tests solutions, improves accessibility
 
 <!-- contributors:start -->
 <p align="center">
+  <a href="https://github.com/aaniya22">@aaniya22</a> ·
   <a href="https://github.com/AdityaxDeore">@AdityaxDeore</a> ·
   <a href="https://github.com/Adonaaai">@Adonaaai</a> ·
   <a href="https://github.com/akshj17">@akshj17</a> ·
@@ -134,6 +135,7 @@ Thanks to everyone who writes exercises, tests solutions, improves accessibility
   <a href="https://github.com/MantashaTaibani">@MantashaTaibani</a> ·
   <a href="https://github.com/MugdhoAI">@MugdhoAI</a> ·
   <a href="https://github.com/Nandaninaulaa">@Nandaninaulaa</a> ·
+  <a href="https://github.com/PratikWani8">@PratikWani8</a> ·
   <a href="https://github.com/Rashtra03">@Rashtra03</a> ·
   <a href="https://github.com/RaunakTiwari798">@RaunakTiwari798</a> ·
   <a href="https://github.com/SarthakB-06">@SarthakB-06</a> ·
