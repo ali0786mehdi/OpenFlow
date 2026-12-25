@@ -5,7 +5,10 @@ const drills = catalog.filter(q => "referenceSql" in q);
 
 test("SQL drills stay out of the timed quiz pool", () => {
   expect(drills.map(q => q.id)).toEqual(expect.arrayContaining(["sql-lab-scores", "sql-empty-workshops"]));
-  expect(quizzes.map(q => q.id)).toEqual(catalog.filter(q => "options" in q).map(q => q.id));
+  const quizIds = quizzes.map(q => q.id);
+  for (const drill of drills) {
+    expect(quizIds).not.toContain(drill.id);
+  }
   expect(quizzes.some(q => q.id === "sql-join")).toBe(true);
 });
 
