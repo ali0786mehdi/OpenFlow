@@ -1,0 +1,99 @@
+{
+  "id": "run-length-pairs",
+  "track": "DSA",
+  "topic": "Strings",
+  "title": "Compress consecutive characters into run counts",
+  "level": "Easy",
+  "prompt": "Given a string text of lowercase ASCII letters (0 <= len(text) <= 100000), compress each run of equal neighbouring characters into a [character, count] pair. Return the pairs as an array of two-item arrays, in the order the runs appear. The count is an integer and can have more than one digit. A character that comes back after a different run starts a new pair, so \"aba\" gives three pairs. Return an empty array for an empty string.",
+  "hint": "You only need to compare each character with the most recent pair. When does that pair grow, and when must you start a new one?",
+  "explanation": "Scan from left to right and keep the pairs built so far. If the current character equals the character in the last pair, it extends that run, so add 1 to its count. Otherwise a new run begins, so append [character, 1]. Only the last pair is ever checked, so a character that returns after a different run gets its own pair: \"aabaa\" gives [\"a\", 2], [\"b\", 1], [\"a\", 2] and not a total of four a's. An empty string never enters the loop and returns []. Each character is handled once in constant time, so the scan takes O(n) time. The output holds one pair per run: one pair when all characters are equal, and n pairs when no two neighbours match, so it needs O(n) space in the worst case. Beyond the output, the scan uses O(1) space.",
+  "complexity": "O(n) time · O(n) output space in the worst case, O(1) extra space",
+  "code": "def solve(text):\n    pairs = []\n    for ch in text:\n        if pairs and pairs[-1][0] == ch:\n            pairs[-1][1] += 1\n        else:\n            pairs.append([ch, 1])\n    return pairs",
+  "examples": [
+    [
+      [
+        "aabccc"
+      ],
+      [
+        [
+          "a",
+          2
+        ],
+        [
+          "b",
+          1
+        ],
+        [
+          "c",
+          3
+        ]
+      ]
+    ],
+    [
+      [
+        ""
+      ],
+      []
+    ],
+    [
+      [
+        "kkkkkkkkkkkk"
+      ],
+      [
+        [
+          "k",
+          12
+        ]
+      ]
+    ],
+    [
+      [
+        "aabaa"
+      ],
+      [
+        [
+          "a",
+          2
+        ],
+        [
+          "b",
+          1
+        ],
+        [
+          "a",
+          2
+        ]
+      ]
+    ],
+    [
+      [
+        "z"
+      ],
+      [
+        [
+          "z",
+          1
+        ]
+      ]
+    ],
+    [
+      [
+        "xyz"
+      ],
+      [
+        [
+          "x",
+          1
+        ],
+        [
+          "y",
+          1
+        ],
+        [
+          "z",
+          1
+        ]
+      ]
+    ]
+  ]
+}
