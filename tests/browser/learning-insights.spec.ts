@@ -30,3 +30,32 @@ test("study tools expose topic profile and adjustable mission on mobile", async 
   await expect(mission.getByRole("listitem")).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test("a due quiz leads a fixed mobile mission that resumes and finishes once", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.clock.setFixedTime(new Date(2026, 11, 23, 12));
+  const due = catalog.filter(q => !isDrill(q)).slice(-3);
+  await page.goto("/dashboard");
+  await page.evaluate(ids => localStorage.setItem("openflow.study.review-queue.v1",
+    JSON.stringify(ids.map(id => ({ id, dueDate: "2026-01-01", streak: 0 })))), due.map(q => q.id));
+  await page.reload();
+  await page.getByRole("button", { name: "Start mission" }).click();
+  for (const [index, quiz] of due.entries()) {
+    if (isDrill(quiz)) throw new Error("Expected quiz");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(quiz.title);
+    if (index === 1) {
+      await page.goto("/dashboard");
+      await page.getByRole("button", { name: "Resume mission" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(quiz.title);
+    }
+    const advance = page.getByRole("button", { name: index === 2 ? "Finish mission" : "Next in mission" });
+    await expect(advance).toBeDisabled();
+    await page.getByRole("radio").nth(quiz.answer).check();
+    await page.getByRole("button", { name: "Check answer" }).click();
+    await advance.click();
+  }
+  await expect(page.getByText(/Mission complete\./)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/3 \/ 3 today · Missions completed in the last 7 days · 1/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start mission" })).toHaveCount(0);
+});

@@ -1,14 +1,12 @@
 "use client";
-import Link from "next/link";
+import DailyMission from "./DailyMission";
 import { useState } from "react";
-import { dailyMission, skillProfile, type PracticeAnswers } from "@/lib/learning-insights";
+import { skillProfile, type PracticeAnswers } from "@/lib/learning-insights";
 import styles from "./LearningInsights.module.css";
 
 export default function LearningInsights({ answers, ready }: { answers: PracticeAnswers; ready: boolean }) {
-  const [limit, setLimit] = useState(3);
   const [expanded, setExpanded] = useState(false);
   const profile = ready ? skillProfile(answers) : [];
-  const mission = ready ? dailyMission(answers, limit) : [];
   const displayed = expanded ? profile : profile.slice(0, 6);
   return <>
     <section className="feedback" aria-labelledby="skill-dna-title">
@@ -27,19 +25,6 @@ export default function LearningInsights({ answers, ready }: { answers: Practice
         {profile.length > 6 && <button className="secondary" type="button" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? "Show fewer topics" : "Show all topics"}</button>}
       </>}
     </section>
-    <section className="feedback" aria-labelledby="daily-mission-title">
-      <h2 id="daily-mission-title">Personalised daily mission</h2>
-      <p>Revisit missed quizzes first, then practise new exercises across tracks. This live queue updates with your saved answers; it is not a streak or time estimate.</p>
-      <label>Exercises per session{" "}
-        <select value={limit} onChange={e => setLimit(Number(e.target.value))}>
-          <option value={3}>3 exercises</option>
-          <option value={5}>5 exercises</option>
-          <option value={10}>10 exercises</option>
-        </select>
-      </label>
-      {!ready ? <p role="status">Loading mission…</p> : mission.length ? <ol className={styles.mission}>
-        {mission.map(({question, reason}) => <li key={question.id}><Link href={"/practice/" + question.id}>{question.title}</Link><small>{question.track} · {reason}</small></li>)}
-      </ol> : <p>All available exercises are solved. Revisit a topic or try a mock assessment.</p>}
-    </section>
+    <DailyMission answers={answers} ready={ready} />
   </>;
 }

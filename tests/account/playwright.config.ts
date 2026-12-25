@@ -43,7 +43,7 @@ if (process.env.TEST_WORKER_INDEX === undefined) {
     "app/study/page.tsx", "app/study/study-tools.tsx", "app/study/study-tools.module.css",
     "components/study/AccountReviews.tsx", "components/study/GuestReviewQueue.tsx",
     "components/study/GuestReviewQueue.module.css", "components/study/LearningInsights.tsx",
-    "components/study/LearningInsights.module.css",
+    "components/study/LearningInsights.module.css", "components/study/DailyMission.tsx",
     "app/achievements/page.tsx", "app/achievements/account-history.ts", "app/achievements/rules.ts",
     "app/achievements/badges.module.css", "lib/catalog.ts", "lib/progress.ts", "lib/guest-progress.ts",
     "app/roadmap/page.tsx", "app/roadmap/Roadmap.tsx", "app/roadmap/plan.ts", "app/roadmap/roadmap.module.css",
