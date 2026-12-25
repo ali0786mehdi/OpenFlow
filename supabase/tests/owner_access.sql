@@ -15,14 +15,14 @@ begin
   delete from public.practice_answers where exercise_id = 'pair-budget';
   if found then raise exception 'Cross-account delete'; end if;
   begin
-    insert into public.practice_answers values ('f0000000-0000-4000-8000-000000000001','other','1');
+    insert into public.practice_answers values ('f0000000-0000-4000-8000-000000000001','sql-null','1');
     raise exception 'Unexpected cross-account insert';
   exception when insufficient_privilege then null;
   end;
 end $$;
-insert into public.practice_answers (exercise_id, answer) values ('pair-budget','1');
-update public.practice_answers set answer = '2' where exercise_id = 'pair-budget';
-delete from public.practice_answers where exercise_id = 'pair-budget';
+insert into public.practice_answers (exercise_id, answer) values ('sql-null','1');
+update public.practice_answers set answer = '2' where exercise_id = 'sql-null';
+delete from public.practice_answers where exercise_id = 'sql-null';
 select set_config('request.jwt.claim.sub', 'f0000000-0000-4000-8000-000000000001', true);
 do $$ begin
   if (select count(*) from public.practice_answers where answer = 'true') <> 1 then raise exception 'Owner data lost'; end if;

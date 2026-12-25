@@ -6,6 +6,11 @@ on:
       - 'supabase/tests/achievement_evidence.sql'
       - 'supabase/tests/study_items.sql'
       - 'supabase/tests/practice_reviews.sql'
+      - 'supabase/tests/practice_answer_validation.sql'
+      - 'supabase/tests/practice_answer_api.py'
+      - 'supabase/tests/practice_answer_catalog_sync.py'
+      - 'scripts/build_practice_answer_catalog.py'
+      - 'content/**'
       - '.github/workflows/achievement-db.yml'
   pull_request:
     paths:
@@ -13,6 +18,11 @@ on:
       - 'supabase/tests/achievement_evidence.sql'
       - 'supabase/tests/study_items.sql'
       - 'supabase/tests/practice_reviews.sql'
+      - 'supabase/tests/practice_answer_validation.sql'
+      - 'supabase/tests/practice_answer_api.py'
+      - 'supabase/tests/practice_answer_catalog_sync.py'
+      - 'scripts/build_practice_answer_catalog.py'
+      - 'content/**'
       - '.github/workflows/achievement-db.yml'
 
 permissions:
@@ -51,14 +61,47 @@ jobs:
           create schema auth;
           create table auth.users (id uuid primary key);
           create function auth.uid() returns uuid language sql stable as $$
-            select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+            select coalesce(
+              nullif(current_setting('request.jwt.claim.sub', true), ''),
+              nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
+            )::uuid
           $$;
           grant usage on schema auth to authenticated;
           SQL
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612090001_practice_answers.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612180001_achievement_evidence.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/achievement_evidence.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612180002_study_items.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/study_items.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612200001_practice_reviews.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/practice_answer_validation.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612240001_practice_answer_validation.sql
+          python3 scripts/build_practice_answer_catalog.py > "$RUNNER_TEMP/practice-answer-catalog.sql"
+          psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/practice-answer-catalog.sql"
+          psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/practice-answer-catalog.sql"
+          python3 -m supabase.tests.practice_answer_catalog_sync
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/achievement_evidence.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/study_items.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/practice_reviews.sql
+      - name: Verify direct practice answer API writes
+        env:
+          PGRST_DB_URI: postgresql://openflow_api_authenticator:ephemeral_api_test_only@127.0.0.1:55432/postgres
+          PGRST_DB_SCHEMAS: public
+          PGRST_DB_ANON_ROLE: anon
+          PGRST_SERVER_HOST: 127.0.0.1
+          PGRST_SERVER_PORT: 55433
+          PGRST_JWT_SECRET: disposable-openflow-api-tests-only-do-not-use-in-production
+        run: |
+          psql -X -v ON_ERROR_STOP=1 <<'SQL'
+          create role openflow_api_authenticator login noinherit password 'ephemeral_api_test_only';
+          grant anon, authenticated to openflow_api_authenticator;
+          insert into auth.users(id) values
+            ('f0511000-0000-4000-8000-000000000001'),
+            ('f0511000-0000-4000-8000-000000000002');
+          SQL
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/postgrest.tar.xz" \
+            https://github.com/supabase/postgrest/releases/download/v17.2/postgrest-v17.2-linux-static-x86-64.tar.xz
+          echo "e1b0a8cbe5e6dfa2d2bb6d5eeaa6e802a8df7ed8f6091e0df012cf6a42fd1081  $RUNNER_TEMP/postgrest.tar.xz" | sha256sum -c
+          tar -xJf "$RUNNER_TEMP/postgrest.tar.xz" -C "$RUNNER_TEMP" postgrest
+          "$RUNNER_TEMP/postgrest" > "$RUNNER_TEMP/postgrest.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/postgrest.log"' EXIT
+          python3 supabase/tests/practice_answer_api.py
