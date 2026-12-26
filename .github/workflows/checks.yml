@@ -28,6 +28,36 @@ jobs:
         run: python3 -I scripts/review_pr.py
         env:
           GH_TOKEN: ${{ github.token }}
+  database-access:
+    # Like verify, runs on every event so a label-only run cannot skip it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_CLI: supabase@3.6.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Start disposable Supabase database and apply migrations
+        run: npx --yes "$SUPABASE_CLI" start
+      - name: Confirm every migration was applied
+        run: |
+          expected=$(find supabase/migrations -name '*.sql' | wc -l)
+          applied=$(docker exec supabase_db_openflow psql -U postgres -d postgres -XAtq -v ON_ERROR_STOP=1 \
+            -c 'select count(*) from supabase_migrations.schema_migrations')
+          echo "Applied $applied of $expected migrations"
+          test "$applied" -eq "$expected"
+      - name: Run row-level security tests
+        run: docker exec -i supabase_db_openflow psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 < supabase/tests/owner_access.sql
+      - name: Show database logs
+        if: failure()
+        run: docker logs --tail 200 supabase_db_openflow
+      - name: Remove disposable database
+        if: always()
+        run: npx --yes "$SUPABASE_CLI" stop --no-backup
   verify:
     # Runs on every event, including label-only ones: skipping it on
     # labeled/unlabeled events could let a skipped job satisfy or obscure
