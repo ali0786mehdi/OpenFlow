@@ -3,10 +3,14 @@ import { useEffect, useState } from "react";
 
 export function AccountProvider({ children }) { return children; }
 export function AccountLink() { return null; }
+function fixtureLearner() {
+  return sessionStorage.getItem("fixture-learner") || "learner-1";
+}
+
 export function useAccount() {
   const [loading, setLoading] = useState(true);
   useEffect(() => setLoading(false), []);
-  return { loading, user: !loading && (location.search === "?signed-in" || sessionStorage.getItem("fixture-session") === "signed-in") ? { id: "learner-1", email: "test@example.com" } : null };
+  return { loading, user: !loading && (location.search === "?signed-in" || sessionStorage.getItem("fixture-session") === "signed-in") ? { id: fixtureLearner(), email: "test@example.com" } : null };
 }
 
 function request(method) {
@@ -70,7 +74,7 @@ function from(table) {
     };
   }
   return { select: () => ({ eq: (column, learner) => {
-    if (column !== "learner_id" || learner !== "learner-1") throw new Error("Missing learner scope");
+    if (column !== "learner_id" || learner !== fixtureLearner()) throw new Error("Missing learner scope");
     if (table === "practice_answers") return Promise.resolve({ data: [], error: null });
     if (table !== "achievement_evidence") throw new Error("Unknown table");
     return { in: async (field, ids) => {

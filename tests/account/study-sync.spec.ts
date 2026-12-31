@@ -112,3 +112,67 @@ test("account mission order survives a fresh browser without guest storage", asy
   await expect(other).toHaveURL(resumedUrl);
   await other.close();
 });
+
+test("account bookmarks stay separate from guests and reject stale device edits", async ({ page, browser }) => {
+  const connect = fixture();
+  const other = await browser.newPage({ baseURL: "http://127.0.0.1:3201" });
+  for (const device of [page, other]) {
+    await connect(device);
+    await device.route("**/fixture-reviews", route => route.fulfill({ json: { data: [] } }));
+  }
+  await page.goto("/study");
+  await page.getByText("Choose exercises to bookmark").click();
+  await page.locator("details input[type=checkbox]").first().check();
+  const guest = await page.evaluate(() => localStorage.getItem("openflow.study.bookmarks.v1"));
+  expect(JSON.parse(guest!)).toHaveLength(1);
+  await page.goto("/study?signed-in");
+  await expect(page.getByText("No bookmarks yet.")).toBeVisible();
+  await page.getByText("Choose exercises to bookmark").click();
+  await page.locator("details input[type=checkbox]").nth(1).click();
+  const remove = (device: Page) => device.getByRole("button", { name: /^Remove bookmark:/ });
+  await expect(remove(page)).toHaveCount(1);
+  await other.goto("/study?signed-in");
+  await expect(remove(other)).toHaveCount(1);
+  await remove(page).click();
+  await expect(remove(page)).toHaveCount(0);
+  await remove(other).click();
+  await expect(other.getByText(/changed on another device/)).toBeVisible();
+  await expect(remove(other)).toHaveCount(1);
+  await other.getByRole("button", { name: "Reload bookmarks" }).click();
+  await expect(other.getByText("No bookmarks yet.")).toBeVisible();
+  expect(await other.evaluate(() => localStorage.getItem("openflow.study.bookmarks.v1"))).toBeNull();
+  await page.goto("/study");
+  await expect(remove(page)).toHaveCount(1);
+  expect(await page.evaluate(() => localStorage.getItem("openflow.study.bookmarks.v1"))).toBe(guest);
+  await other.close();
+});
+
+test("failed account saves leave the last confirmed bookmarks visible", async ({ page }) => {
+  await page.route("**/fixture-reviews", route => route.fulfill({ json: { data: [] } }));
+  await page.route("**/fixture-study", route => {
+    const { op, where } = route.request().postDataJSON();
+    const data = where.item_key === "bookmarks" ? [{ item_key: "bookmarks", revision: "v1", payload: { ids: [id] } }] : [];
+    return route.fulfill({ json: op === "read" ? { data } : { error: { code: "unavailable" } } });
+  });
+  await page.goto("/study?signed-in");
+  const remove = page.getByRole("button", { name: /^Remove bookmark:/ });
+  await remove.click();
+  await expect(page.getByText(/Save failed/)).toBeVisible();
+  await expect(remove).toBeEnabled();
+});
+
+test("switching accounts does not expose the previous learner's bookmarks", async ({ page }) => {
+  await page.route("**/fixture-reviews", route => route.fulfill({ json: { data: [] } }));
+  await page.route("**/fixture-study", route => {
+    const { where } = route.request().postDataJSON();
+    const data = where.learner_id === owner && where.item_key === "bookmarks"
+      ? [{ item_key: "bookmarks", revision: "v1", payload: { ids: [id] } }] : [];
+    return route.fulfill({ json: { data } });
+  });
+  await page.goto("/study?signed-in");
+  await expect(page.getByRole("button", { name: /^Remove bookmark:/ })).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem("fixture-learner", "learner-2"));
+  await page.reload();
+  await expect(page.getByText("No bookmarks yet.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Remove bookmark:/ })).toHaveCount(0);
+});

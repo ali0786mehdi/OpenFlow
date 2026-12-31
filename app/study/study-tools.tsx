@@ -2,62 +2,32 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { catalog, tracks, isDrill } from "@/lib/catalog";
+import { catalog, tracks, isDrill, getExerciseById } from "@/lib/catalog";
+import { useAccount } from "@/lib/account";
+import { useStudyItems } from "@/lib/study-items";
 import { useProgress } from "@/lib/progress";
 import LearningInsights from "@/components/study/LearningInsights";
 import GuestReviewQueue from "@/components/study/GuestReviewQueue";
 import AccountReviews from "@/components/study/AccountReviews";
 import styles from "./study-tools.module.css";
 
+const bookmarkLimit = 90;
 const storageKey = "openflow.study.bookmarks.v1";
 type Question = (typeof catalog)[number];
 
 export default function StudyTools() {
   const { answers, ready, warning, retryLoad } = useProgress();
-  const [bookmarks, setBookmarks] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [storageWarning, setStorageWarning] = useState("");
+  const { user, loading } = useAccount();
   const [day, setDay] = useState<number | null>(null);
-  const [pickerQuery, setPickerQuery] = useState("");
   useEffect(() => {
-    function sync() {
-      try {
-        const raw: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-        setBookmarks(Array.isArray(raw) ? catalog.filter(q => raw.includes(q.id)).map(q => q.id) : []);
-        setStorageWarning("");
-      } catch {
-        setStorageWarning("Bookmarks could not be loaded from this browser.");
-      }
-      setLoaded(true);
-    }
-    function onStorage(event: StorageEvent) {
-      if (event.key === storageKey || event.key === null) sync();
-    }
     function updateDay() {
       const now = new Date();
       setDay(Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000));
     }
-    sync();
     updateDay();
-    window.addEventListener("storage", onStorage);
     const clock = window.setInterval(updateDay, 60000);
-    return () => {
-      window.removeEventListener("storage", onStorage);
-      window.clearInterval(clock);
-    };
+    return () => window.clearInterval(clock);
   }, []);
-  function toggle(id: string) {
-    try {
-      const raw: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-      const current = Array.isArray(raw) ? catalog.filter(q => raw.includes(q.id)).map(q => q.id) : [];
-      const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id];
-      localStorage.setItem(storageKey, JSON.stringify(next));
-      setBookmarks(next);
-      setStorageWarning("");
-    } catch {
-      setStorageWarning("Could not save bookmarks. Check browser storage.");
-    }
-  }
   const solved = (q: Question) => isDrill(q) ? answers[q.id] === true : answers[q.id] === q.answer;
   const count = catalog.filter(solved).length;
   const daily = day === null || catalog.length === 0 ? undefined : catalog[day % catalog.length];
@@ -66,10 +36,6 @@ export default function StudyTools() {
     const item = items.find(q => answers[q.id] !== undefined && !solved(q)) ?? items.find(q => answers[q.id] === undefined);
     return item ? [item] : [];
   });
-  const trimmedQuery = pickerQuery.trim().toLowerCase();
-  const filteredPicker = trimmedQuery
-    ? catalog.filter(q => q.title.toLowerCase().includes(trimmedQuery) || q.topic.toLowerCase().includes(trimmedQuery))
-    : catalog;
   function exportProgress() {
     if (!ready) return;
     const report = { version: 1, exportedAt: new Date().toISOString(), exercises: catalog.map(q => ({
@@ -116,12 +82,97 @@ export default function StudyTools() {
       <h2>Recommended next exercises</h2>
       {!ready ? <p>Loading recommendations…</p> : recommended.length ? <ul>{recommended.map(q => <li key={q.id}><Link href={"/practice/" + q.id}>{q.title}</Link> · {q.track}</li>)}</ul> : <p>All tracks are complete. Revisit an exercise or try a mock.</p>}
     </section>
+    {!loading && <Bookmarks key={user?.id ?? "guest"} learner={user?.id} />}
+  </main>;
+}
+
+function validBookmarks(payload: unknown): payload is { ids: string[] } {
+  if (!payload || typeof payload !== "object" || !("ids" in payload)) return false;
+  const ids = payload.ids;
+  return Object.keys(payload).length === 1 && Array.isArray(ids) && ids.length <= bookmarkLimit &&
+    new Set(ids).size === ids.length && ids.every(id => typeof id === "string" && getExerciseById(id));
+}
+
+function Bookmarks({ learner }: { learner?: string }) {
+  const store = useStudyItems(learner, "bookmarks");
+  const [guest, setGuest] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [storageWarning, setStorageWarning] = useState("");
+  const [pickerQuery, setPickerQuery] = useState("");
+  useEffect(() => {
+    if (learner) return;
+    function sync() {
+      try {
+        const raw: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+        setGuest(Array.isArray(raw) ? catalog.filter(q => raw.includes(q.id)).map(q => q.id) : []);
+        setStorageWarning("");
+      } catch {
+        setStorageWarning("Bookmarks could not be loaded from this browser.");
+      }
+      setLoaded(true);
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.key === storageKey || event.key === null) sync();
+    }
+    sync();
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [learner]);
+
+  const item = store.items.get("bookmarks");
+  const ids = !item ? [] : validBookmarks(item.payload) ? item.payload.ids : null;
+  const bookmarks = learner ? ids ?? [] : guest;
+  const disabled = learner ? !store.ready || store.busy || !ids : !loaded;
+  const full = !!learner && bookmarks.length >= bookmarkLimit;
+
+  function toggle(id: string) {
+    if (disabled) return;
+    if (learner) {
+      const next = bookmarks.includes(id) ? bookmarks.filter(value => value !== id) : [...bookmarks, id];
+      void store.write("bookmarks", { ids: next }, item?.revision);
+      return;
+    }
+    try {
+      const raw: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+      const current = Array.isArray(raw) ? catalog.filter(q => raw.includes(q.id)).map(q => q.id) : [];
+      const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id];
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setGuest(next);
+      setStorageWarning("");
+    } catch {
+      setStorageWarning("Could not save bookmarks. Check browser storage.");
+    }
+  }
+  const trimmedQuery = pickerQuery.trim().toLowerCase();
+  const filteredPicker = trimmedQuery
+    ? catalog.filter(q => q.title.toLowerCase().includes(trimmedQuery) || q.topic.toLowerCase().includes(trimmedQuery))
+    : catalog;
+  return (
     <section className="feedback">
       <h2>Bookmarks</h2>
-      <p>Bookmarks are shared by users of this browser profile, not synced to your account. Do not use them for private notes.</p>
+      <p>{learner ? "Bookmarks are private to your account. Guest bookmarks stay in this browser."
+        : "Bookmarks are shared by users of this browser profile. Do not use them for private notes."}</p>
+      {learner && (store.error || !ids) && <p role="alert">
+        {store.error || "Some saved bookmarks are unavailable. Your list has not been changed."}{" "}
+        <button type="button" disabled={store.busy} onClick={store.refresh}>Reload bookmarks</button>
+      </p>}
+      {full && <p role="status">Remove a bookmark to save another (limit {bookmarkLimit}).</p>}
       {storageWarning && <p role="status">{storageWarning}</p>}
-      <h3>Saved exercises ({bookmarks.length})</h3>
-      {bookmarks.length ? <ul className={styles.saved} aria-label="Saved exercises">{catalog.filter(q => bookmarks.includes(q.id)).map(q => <li className={styles.savedItem} key={q.id}><Link className={styles.savedLink} href={"/practice/" + q.id}>{q.title}</Link><button type="button" className={"secondary " + styles.remove} aria-label={"Remove bookmark: " + q.title} onClick={() => toggle(q.id)}>Remove bookmark</button></li>)}</ul> : <p>No bookmarks yet.</p>}
+      {learner && !store.ready && !store.error && <p role="status">Loading bookmarks…</p>}
+      {(!learner || (store.ready && ids)) && <>
+        <h3>Saved exercises ({bookmarks.length})</h3>
+        {bookmarks.length ? (
+          <ul className={styles.saved} aria-label="Saved exercises">
+            {catalog.filter(q => bookmarks.includes(q.id)).map(q => (
+              <li className={styles.savedItem} key={q.id}>
+                <Link className={styles.savedLink} href={"/practice/" + q.id}>{q.title}</Link>
+                <button type="button" className={"secondary " + styles.remove} disabled={disabled}
+                  aria-label={"Remove bookmark: " + q.title} onClick={() => toggle(q.id)}>Remove bookmark</button>
+              </li>
+            ))}
+          </ul>
+        ) : <p>No bookmarks yet.</p>}
+      </>}
       <details><summary>Choose exercises to bookmark</summary>
         <div className={styles.pickerSearch}>
           <label htmlFor="bookmark-picker-search">Search exercises by title or topic</label>
@@ -141,11 +192,11 @@ export default function StudyTools() {
           </div>
         </div>
         {filteredPicker.length ? (
-          <ul className={styles.pick}>{filteredPicker.map(q => <li key={q.id}><label className={styles.pickLabel}><input type="checkbox" disabled={!loaded} checked={bookmarks.includes(q.id)} onChange={() => toggle(q.id)} /> {q.title} · {q.topic}</label></li>)}</ul>
+          <ul className={styles.pick}>{filteredPicker.map(q => <li key={q.id}><label className={styles.pickLabel}><input type="checkbox" disabled={disabled || (full && !bookmarks.includes(q.id))} checked={bookmarks.includes(q.id)} onChange={() => toggle(q.id)} /> {q.title} · {q.topic}</label></li>)}</ul>
         ) : (
           <p role="status">No exercises match &ldquo;{pickerQuery.trim()}&rdquo;.</p>
         )}
       </details>
     </section>
-  </main>;
+  );
 }
