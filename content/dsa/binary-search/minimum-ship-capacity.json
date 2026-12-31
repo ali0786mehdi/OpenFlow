@@ -4,7 +4,7 @@
   "topic": "Binary search",
   "title": "Minimum daily shipping capacity",
   "level": "Medium",
-  "prompt": "Given an ordered list of positive package weights and a positive integer days, return the smallest ship capacity needed to deliver all packages in order within the given number of days. Return 0 if weights is empty.",
+  "prompt": "Given an ordered list of positive integer package weights and a positive integer days, return the smallest ship capacity needed to deliver all packages in order within the given number of days. Return 0 if weights is empty.",
   "hint": "The answer is monotonic: if capacity C works, any capacity greater than C also works. What are the tightest lower and upper bounds?",
   "explanation": "A valid capacity must be at least max(weights) so the heaviest single package fits, and at most sum(weights) to ship everything in one day. Binary search on this range and greedily pack each day to check feasibility.",
   "complexity": "O(n log S) time where S is sum(weights) · O(1) extra space",
