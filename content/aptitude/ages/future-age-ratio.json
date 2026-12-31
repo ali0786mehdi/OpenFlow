@@ -1,0 +1,17 @@
+{
+  "id": "future-age-ratio",
+  "track": "Aptitude",
+  "topic": "Ages",
+  "title": "Find a present age from a future-age ratio",
+  "prompt": "The present ages of Maya and Rohan are in the ratio 3:5. In 6 years, the ratio of their ages will become 2:3. What is Rohan's present age?",
+  "options": [
+    "18 years",
+    "24 years",
+    "30 years",
+    "36 years"
+  ],
+  "answer": 2,
+  "explanation": "Let Maya's present age be 3x and Rohan's present age be 5x (so their present ratio is 3x : 5x = 3:5). After 6 years, their ages are 3x + 6 and 5x + 6, giving (3x + 6) / (5x + 6) = 2/3. Cross-multiplying: 3(3x + 6) = 2(5x + 6), so 9x + 18 = 10x + 12, which gives x = 6. Therefore, Rohan's present age is 5 × 6 = 30 years. Verification: present ages are 18 and 30 (ratio 18:30 = 3:5), and in 6 years their ages will be 24 and 36 (ratio 24:36 = 2:3).",
+  "level": "Easy",
+  "visibility": "practice"
+}
