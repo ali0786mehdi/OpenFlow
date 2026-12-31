@@ -1,0 +1,75 @@
+{
+  "id": "minimum-ship-capacity",
+  "track": "DSA",
+  "topic": "Binary search",
+  "title": "Minimum daily shipping capacity",
+  "level": "Medium",
+  "prompt": "Given an ordered list of positive package weights and a positive integer days, return the smallest ship capacity needed to deliver all packages in order within the given number of days. Return 0 if weights is empty.",
+  "hint": "The answer is monotonic: if capacity C works, any capacity greater than C also works. What are the tightest lower and upper bounds?",
+  "explanation": "A valid capacity must be at least max(weights) so the heaviest single package fits, and at most sum(weights) to ship everything in one day. Binary search on this range and greedily pack each day to check feasibility.",
+  "complexity": "O(n log S) time where S is sum(weights) · O(1) extra space",
+  "code": "def solve(weights, days):\n    if not weights:\n        return 0\n    low = max(weights)\n    high = sum(weights)\n    while low < high:\n        mid = (low + high) // 2\n        used_days = 1\n        current = 0\n        for w in weights:\n            if current + w > mid:\n                used_days += 1\n                current = 0\n            current += w\n        if used_days <= days:\n            high = mid\n        else:\n            low = mid + 1\n    return low",
+  "examples": [
+    [
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        5
+      ],
+      15
+    ],
+    [
+      [
+        [
+          3,
+          2,
+          2,
+          4,
+          1,
+          4
+        ],
+        3
+      ],
+      6
+    ],
+    [
+      [
+        [
+          10
+        ],
+        1
+      ],
+      10
+    ],
+    [
+      [
+        [],
+        3
+      ],
+      0
+    ],
+    [
+      [
+        [
+          5,
+          5,
+          5,
+          5
+        ],
+        4
+      ],
+      5
+    ]
+  ],
+  "visibility": "practice"
+}

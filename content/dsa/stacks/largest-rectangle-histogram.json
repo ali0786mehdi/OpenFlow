@@ -1,0 +1,61 @@
+{
+  "id": "largest-rectangle-histogram",
+  "track": "DSA",
+  "topic": "Stacks",
+  "title": "Largest rectangle in a histogram",
+  "level": "Hard",
+  "prompt": "Given a list of non-negative bar heights where each bar has width 1, return the area of the largest axis-aligned rectangle that fits inside the histogram. Return 0 if the list is empty.",
+  "hint": "Keep indices of bars in strictly increasing height order. When a shorter bar arrives, it marks the right boundary for taller bars on the stack.",
+  "explanation": "Appending a sentinel height of 0 forces all remaining bars to pop at the end. When bar i is popped, its height is limited on the right by the current index and on the left by the new top of the stack, so every bar is pushed and popped once.",
+  "complexity": "O(n) time · O(n) space",
+  "code": "def solve(heights):\n    stack = []\n    best = 0\n    for i in range(len(heights) + 1):\n        curr = heights[i] if i < len(heights) else 0\n        while stack and heights[stack[-1]] > curr:\n            h = heights[stack.pop()]\n            w = i if not stack else i - stack[-1] - 1\n            best = max(best, h * w)\n        stack.append(i)\n    return best",
+  "examples": [
+    [
+      [
+        [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ]
+      ],
+      10
+    ],
+    [
+      [
+        [
+          2,
+          4
+        ]
+      ],
+      4
+    ],
+    [
+      [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      0
+    ],
+    [
+      [
+        []
+      ],
+      0
+    ],
+    [
+      [
+        [
+          5
+        ]
+      ],
+      5
+    ]
+  ],
+  "visibility": "practice"
+}
