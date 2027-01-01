@@ -1,0 +1,17 @@
+{
+  "id": "git-reflog-recover-commit",
+  "track": "CS fundamentals",
+  "topic": "Git",
+  "title": "Recover a commit after a hard reset",
+  "prompt": "On your local main branch, you commit a login form and then immediately run git reset --hard HEAD~1 by mistake. The commit was never pushed, and no other branch or tag points to it. You have run no other Git commands since the reset. Which approach restores the commit on a new branch without moving main?",
+  "options": [
+    "Run git stash pop, then git switch -c recovered",
+    "Run git reflog to find the commit, then git branch recovered <commit-hash>",
+    "Run git revert HEAD, then git branch recovered",
+    "Run git fetch origin, then git branch recovered origin/main"
+  ],
+  "answer": 1,
+  "explanation": "git reset --hard HEAD~1 moved main back one commit, but the login form commit still exists locally as an unreachable object. git reflog lists the recent positions of HEAD, so it shows the hash of that commit; here it is also HEAD@{1}. git branch recovered <commit-hash> then points a new branch at it and leaves main where it is. git stash pop only restores changes saved with git stash, git revert HEAD would add a commit undoing the current HEAD, and git fetch cannot retrieve a commit that was never pushed. Recovery is not guaranteed: reflog entries are local, they expire, and unreachable commits can eventually be garbage collected. The reflog also cannot bring back uncommitted edits that the hard reset discarded.",
+  "level": "Medium",
+  "visibility": "practice"
+}
