@@ -1,0 +1,18 @@
+{
+  "id": "mutable-default-argument",
+  "track": "CS fundamentals",
+  "topic": "Python",
+  "title": "Trace a Python mutable default argument",
+  "prompt": "In Python 3, what does this code print?\n\ndef add_tag(tag, tags=[]):\n    tags.append(tag)\n    return \"-\".join(tags)\n\nr1 = add_tag(\"a\")\nr2 = add_tag(\"b\", [\"x\"])\nr3 = add_tag(\"c\")\nprint(r1, r2, r3)",
+  "options": [
+    "a x-b c",
+    "a x-b a-c",
+    "a x-b x-b-c",
+    "a x-b a-x-b-c"
+  ],
+  "answer": 1,
+  "explanation": "In Python 3, default argument expressions are evaluated once when the def statement executes, not on each function call. The resulting list object is stored on the function object (add_tag.__defaults__) and reused every time a call omits tags. Tracing each call: r1 = add_tag(\"a\") uses the stored default list (initially []), appends \"a\" to make it [\"a\"], and returns \"a\". r2 = add_tag(\"b\", [\"x\"]) receives an explicit list, appends \"b\" to make that separate list [\"x\", \"b\"], and returns \"x-b\"; the stored default list in add_tag.__defaults__ is untouched and stays [\"a\"]. r3 = add_tag(\"c\") omits tags again, so it reuses the same stored list [\"a\"], appends \"c\" to make it [\"a\", \"c\"], and returns \"a-c\". Thus print(r1, r2, r3) prints a x-b a-c. Because each call returns a new immutable string via \"-\".join(tags), r1, r2, and r3 are independent strings rather than aliases to a shared list, which isolates default-argument persistence from list aliasing. Not all default arguments are unsafe: immutable defaults such as int, str, float, bool, tuple, and None are generally safe to reuse only when their reachable contents are also immutable, because a tuple can still hold mutable objects such as lists. To give each omitting call a fresh list, use the None-sentinel pattern: def add_tag(tag, tags=None): followed by if tags is None: tags = [], then tags.append(tag) and return \"-\".join(tags). Use is None rather than if not tags: so that a caller passing an explicit empty list [] is not silently replaced with a new list. With the None-sentinel fix, the same snippet prints a x-b c.",
+  "level": "Easy",
+  "visibility": "practice"
+}
+
