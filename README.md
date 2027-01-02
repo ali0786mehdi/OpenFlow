@@ -69,6 +69,7 @@ Open [localhost:3000](http://localhost:3000) and try [Find a pair within the exa
    - [Daily mission](supabase/migrations/202612230001_daily_mission.sql) — persisted daily sessions.
    - [Practice answer validation](supabase/migrations/202612240001_practice_answer_validation.sql) — trusted ID/type checks.
    - [Catalogue release check](supabase/migrations/20261228044224_practice_catalog_release_check.sql) — read-only production build gate.
+   - [Assessment catalogue visibility](supabase/migrations/202612290001_assessment_catalog_visibility.sql) — assessment catalogue visibility.
    Before deploying account-enabled production, synchronize the trusted catalogue from the exact release commit. Set `OPENFLOW_REQUIRE_CATALOG_SYNC=1` in the production environment only. Follow [practice answer validation](docs/practice-answer-validation.md) and the [migration runbook](docs/MAINTENANCE.md#database-migration-ledger) for existing databases; never replay already-applied migrations or use production credentials in tests.
 
 2. Enable the Email provider and configure an email sender for public sign-ups. Set the Auth Site URL to your OpenFlow origin. Allow the exact callback URL `https://YOUR-OPENFLOW-DOMAIN/account`. For local development, also allow `http://localhost:3000/account`. Email sign-in links must be opened in the browser that requested them.
