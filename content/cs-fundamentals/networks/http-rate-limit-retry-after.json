@@ -1,0 +1,17 @@
+{
+  "id": "http-rate-limit-retry-after",
+  "track": "CS fundamentals",
+  "topic": "Networks",
+  "title": "Respond to HTTP 429 with Retry-After",
+  "prompt": "A background job using valid API credentials syncs product inventory from GET /api/items every few seconds. After a burst of calls, the server replies with HTTP 429 Too Many Requests and includes the header Retry-After: 30. What is the most appropriate cooperative behavior for the client?",
+  "options": [
+    "Prompt the user to re-authenticate or rotate the API token immediately because the server rejected the client's credentials",
+    "Pause requests to that endpoint for at least 30 seconds before retrying, and avoid rapid repeated retries",
+    "Retry the request immediately in a tight loop to get a response as soon as the rate-limit window clears",
+    "Treat the response as an internal server error and stop calling the endpoint permanently rather than retrying after a delay"
+  ],
+  "answer": 1,
+  "explanation": "HTTP 429 Too Many Requests (RFC 6585, Section 4) indicates rate limiting: the client has sent too many requests in a given amount of time. When a server includes a numeric Retry-After header (RFC 9110, Section 10.2.3), the integer specifies delay-seconds — how many seconds to wait after receiving the response before making a follow-up request (here, at least 30 seconds). Honoring that delay and avoiding aggressive retries prevents wasted traffic, avoids retry storms that overload the server further, and keeps the client from extending its rate-limit block. Note that Retry-After is optional on 429 responses (RFC 6585 states a server MAY include it, not that it MUST); when it is omitted, a cooperative client should fall back to bounded exponential backoff with jitter. HTTP 429 is distinct from authentication or authorization failures (such as 401 or 403, where credentials or permissions are the problem) and from 5xx server errors (which indicate a server-side failure rather than client request rate).",
+  "level": "Easy",
+  "visibility": "practice"
+}
