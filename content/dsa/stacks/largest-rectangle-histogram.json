@@ -1,0 +1,61 @@
+{
+  "id": "largest-rectangle-histogram",
+  "track": "DSA",
+  "topic": "Stacks",
+  "title": "Largest rectangle in a histogram",
+  "level": "Hard",
+  "prompt": "Given a list of non-negative bar heights where each bar has width 1, return the area of the largest axis-aligned rectangle that fits inside the histogram. Return 0 if the list is empty.",
+  "hint": "Keep indices of bars in non-decreasing height order. When a shorter bar arrives, it marks the right boundary for strictly taller bars on the stack.",
+  "explanation": "Appending a sentinel height of 0 forces all remaining strictly positive bars to pop at the end (equal heights stay on the stack because the loop pops only when heights[stack[-1]] > curr, and a 0-height bar contributes area 0). When a bar is popped, its height is limited on the right by the current index i and on the left by the new top of the stack (or -1 if empty). For example, on [2, 1, 5, 6, 2, 3], when i = 4 (height 2) arrives, index 3 (height 6) pops with width 4 - 2 - 1 = 1 and area 6, then index 2 (height 5) pops with width 4 - 1 - 1 = 2 and area 10. Every bar is pushed and popped at most once.",
+  "complexity": "O(n) time · O(n) space",
+  "code": "def solve(heights):\n    stack = []\n    best = 0\n    for i in range(len(heights) + 1):\n        curr = heights[i] if i < len(heights) else 0\n        while stack and heights[stack[-1]] > curr:\n            h = heights[stack.pop()]\n            w = i if not stack else i - stack[-1] - 1\n            best = max(best, h * w)\n        stack.append(i)\n    return best",
+  "examples": [
+    [
+      [
+        [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ]
+      ],
+      10
+    ],
+    [
+      [
+        [
+          2,
+          4
+        ]
+      ],
+      4
+    ],
+    [
+      [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      0
+    ],
+    [
+      [
+        []
+      ],
+      0
+    ],
+    [
+      [
+        [
+          5
+        ]
+      ],
+      5
+    ]
+  ],
+  "visibility": "practice"
+}
